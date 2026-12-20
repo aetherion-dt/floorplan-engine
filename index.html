@@ -20,6 +20,30 @@ svg{width:100%;display:block;margin:18px auto}
 output{display:block;background:#dcf6e8;padding:15px;border-radius:12px;line-height:1.6;overflow-wrap:anywhere}
 output.warn{background:#ffe2d8}footer{letter-spacing:0;color:#58716d}
 @media(max-width:740px){main{grid-template-columns:1fr}article{padding:12px}button{font-size:14px}aside{gap:10px}}
+
+.endpoints{display:grid;grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr);align-items:end;gap:6px}
+#swap{font-size:23px;padding:0}
+button,select,.toggle{min-height:44px}
+.toggle{display:flex;align-items:center;gap:6px;cursor:pointer}
+button:hover{border-color:#17765c}
+:focus-visible{outline:3px solid #188777;outline-offset:2px}
+aside{min-width:0}
+main{grid-template-columns:minmax(0,1fr) 320px}
+article{display:flex;flex-direction:column;justify-content:space-between}
+output b{display:block;font-size:19px}
+.issue{margin-top:8px;padding-top:8px;border-top:1px solid #ba735c;color:#74331e;font-size:14px}
+@media(max-width:900px){
+main{grid-template-columns:1fr;margin:12px 0;gap:12px}
+header{padding-bottom:12px}h1{margin:18px 0 12px}
+aside{padding:14px;gap:6px}
+svg{margin:10px auto}
+nav{display:grid;grid-template-columns:repeat(6,1fr)}
+nav button{grid-column:span 2;padding:4px;font-size:clamp(12px,3.5vw,16px)}
+nav button:nth-child(n+4){grid-column:span 3}
+article .row{font-size:13px;gap:4px}
+svg text{font-size:24px}svg text:nth-of-type(even){font-size:18px}
+output{padding:10px;font-size:15px}
+}
 </style>
 <header><span>◩ AETHERION</span><span>SYNTHETIC PLAN / 01</span></header>
 <h1>Floorplan Engine</h1>
@@ -30,9 +54,9 @@ output.warn{background:#ffe2d8}footer{letter-spacing:0;color:#58716d}
 <div class="row"><span style="color:#85fbd2">━ Route</span><span>○ Door</span><span style="color:#ffcd64">◆ Step</span><span style="color:#ff9984">◎ Fault</span></div>
 </article>
 <aside><small>ROUTE INSPECTOR</small>
-<label>From<select id="src"></select></label>
-<label>To<select id="dst"></select></label>
-<label><input type="checkbox" id="flat" checked> Step-free only</label>
+<div class="endpoints"><label>From<select id="src"></select></label>
+<button id="swap" aria-label="Swap start and destination">⇄</button><label>To<select id="dst"></select></label>
+</div><label class="toggle"><input type="checkbox" id="flat" checked> Step-free only</label>
 <output id="result" aria-live="polite"></output></aside></main>
 <footer><span>Shortest route by door count</span><span>Step flags only · No clearance checks</span></footer>
 <script src="engine.js"></script>
@@ -50,6 +74,12 @@ for(const id of ['src','dst']){
   for(const r of sample().rooms) el(id).add(new Option(r.name,r.name))
   el(id).value=id==='src'?'Studio':'Lab'
 }
+el('swap').onclick=()=>{
+  const from=el('src').value
+  el('src').value=el('dst').value
+  el('dst').value=from
+  draw()
+}
 document.onchange=draw
 function draw(){
   for(const b of el('cases').children)b.setAttribute('aria-pressed',b.id===mode)
@@ -65,9 +95,14 @@ function draw(){
   for(const r of plan.rooms){
     const bad=isolated.includes(r),limited=blocked.includes(r)
     const [x,y]=center(r.name)
-    const tag=bad?'ISOLATED':limited?'STEPS':r.name===a&&a===b?'BOTH':r.name===a?'FROM':r.name===b?'TO':''
+    const above=points.some(([px,py])=>px===x&&py===r.y)
+    const below=points.some(([px,py])=>px===x&&py===r.y+r.h)
+    const nameY=above?y+34:y-26
+    const tagY=above?y+59:below?y-52:y+44
+    const endpoint=r.name===a&&a===b?'BOTH':r.name===a?'FROM':r.name===b?'TO':''
+    const tag=[endpoint,bad?'ISOLATED':limited?'STEPS':''].filter(Boolean).join(' · ')
     svg+='<rect x="'+r.x+'" y="'+r.y+'" width="180" height="150" fill="'+(bad?'#753932':limited?'#67512c':'#204b46')+'" stroke="'+(bad?'#ff9984':'#a2bab0')+'" stroke-width="3"/>'
-    svg+='<text text-anchor="middle" x="'+x+'" y="'+(y-26)+'" fill="white" font-size="21">'+r.name+'</text><text text-anchor="middle" x="'+x+'" y="'+(y+44)+'" fill="#fff" font-size="15">'+tag+'</text>'
+    svg+='<text text-anchor="middle" x="'+x+'" y="'+nameY+'" fill="white" font-size="21">'+r.name+'</text><text text-anchor="middle" x="'+x+'" y="'+tagY+'" fill="#fff" font-size="15">'+tag+'</text>'
   }
   const dot=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'" stroke="#103833" stroke-width="3"/>'
   if(path)svg+='<polyline points="'+points.join(' ')+'" fill="none" stroke="#85fbd2" stroke-width="7" stroke-linejoin="round"/>'
@@ -75,10 +110,11 @@ function draw(){
   for(const {x,y} of errors)svg+='<circle cx="'+x+'" cy="'+y+'" r="17" fill="none" stroke="#ff9984" stroke-width="6"/>'
   svg+=dot(...center(a),11,'#85fbd2')+dot(...center(b),11,'#85fbd2')
   el('map').innerHTML=svg
+  el('map').setAttribute('aria-label',a+' to '+b+(path?', '+path.length+' crossings':', no route'))
   el('stats').textContent=plan.rooms.length+' ROOMS / '+edges.length+' EDGES'
   const notes=[...errors.map(e=>e.reason+' ('+e.x+', '+e.y+')'),...isolated.map(r=>r.name+' disconnected from '+a),...blocked.map(r=>r.name+' requires steps')]
   el('result').className=notes.length?'warn':''
-  el('result').innerHTML=(path?'<b>'+path.length+' crossings</b><br>'+[a,...path.map(p=>p.to)].join(' → '):'<b>No route</b>')+notes.map(n=>'<br>'+n).join('')
+  el('result').innerHTML=(path?'<b>'+path.length+' '+(path.length===1?'crossing':'crossings')+'</b>'+[a,...path.map(p=>p.to)].join(' → '):'<b>No route'+(blocked.some(r=>r.name===b)?' without steps':'')+'</b>')+notes.map(n=>'<div class="issue">'+n+'</div>').join('')
 }
 draw()
 </script></html>

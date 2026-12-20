@@ -24,3 +24,14 @@ The fixture assumes valid rectangles and unique room names. Overlap, wall thickn
 2. Resolve IfcDoor openings and space boundaries into candidate edges. Report missing or ambiguous relationships separately.
 3. Add polygon boundaries and tolerance tests. Preserve unknown thresholds as unknown and exclude them from verified step-free routes.
 4. Compare extracted adjacency and routes against hand-reviewed multi-storey fixtures before enabling vertical connections.
+
+## Browser regression
+
+Run from the repository root with the browser channel specified in browser-test.js installed.
+
+```sh
+npm install --prefix .qa --no-save --ignore-scripts playwright-core
+NODE_PATH="$PWD/.qa/node_modules" node browser-test.js
+```
+
+The test uses touch emulation at 320 and 390 pixels and mouse input at 768 and 1440 pixels. It checks both routing modes for every fixture, horizontal overflow, route visibility, endpoint swapping and zero-length routes. Physical devices require separate checks.
