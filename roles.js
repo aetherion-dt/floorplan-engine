@@ -20,7 +20,9 @@ function heading({title,lead}){
     Object.assign(node.dataset,{ko:words[0],en:words[1],ja:words[2]})
     node.textContent=node.dataset[lang]
   }
-  document.title=T(...title)+' · Floorplan Engine'
+  const tab=document.querySelector('title'),[ko,en,ja]=title.map(t=>t+' · Floorplan Engine')
+  Object.assign(tab.dataset,{ko,en,ja})
+  tab.textContent=tab.dataset[lang]
 }
 // Open faults at each check, counted by the engine.
 function roundsCard(){

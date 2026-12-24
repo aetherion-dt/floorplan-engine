@@ -281,8 +281,7 @@
   }
   if(jobs[role]){
     const [title,lead]=jobs[role]
-    for(const [n,words] of [[$('title'),title],[document.querySelector('.lead'),lead]]) Object.assign(n.dataset,{ko:words[0],en:words[1],ja:words[2]})
-    onLang(()=>{document.title=T(...title)+' · Floorplan Engine'})
+    for(const [n,words] of [[$('title'),title],[document.querySelector('.lead'),lead],[document.querySelector('title'),title.map(t=>t+' · Floorplan Engine')]]) Object.assign(n.dataset,{ko:words[0],en:words[1],ja:words[2]})
     setLang(lang)
   }
   $('directions').open=innerWidth>1000

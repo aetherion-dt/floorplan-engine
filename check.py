@@ -569,6 +569,8 @@ def towers(browser):
         assert '170 m' in v.text('#status')
     with Visit(browser, path='campus.html', query='lang=ko&role=field') as v:
         assert v.text('#title') == '돌아가는 길 확인' and v.page.is_visible('#closures')
+        v.page.select_option('#language', 'ja')
+        assert v.page.title() == v.text('#title') + ' · Floorplan Engine', 'the tab forgets the job: ' + v.page.title()
 
 
 def together(browser):
@@ -639,6 +641,7 @@ def layout(browser):
                         name = '%s %s %s %s' % (path, size[0], lang, scheme)
                         assert p.evaluate('document.documentElement.scrollWidth <= innerWidth'), name + ': wider than the screen'
                         assert p.get_attribute('html', 'lang') == lang and p.get_attribute('html', 'data-theme') == scheme
+                        assert p.get_attribute('title', 'data-ko') and p.title() == p.get_attribute('title', 'data-' + lang), name + ': the tab keeps another language: ' + p.title()
                         # Text that stayed in another language.
                         if lang != 'en':
                             left = p.locator('[data-ko]').evaluate_all('(all, l) => all.filter(n => n.textContent !== n.dataset[l]).map(n => n.textContent)', lang)
