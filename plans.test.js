@@ -1,5 +1,7 @@
 const test=require('node:test')
 const assert=require('node:assert/strict')
+const {readFileSync}=require('node:fs')
+const {inflateRawSync}=require('node:zlib')
 const {sample,inspect,analyze,repairPlan}=require('./engine')
 const {clinic,clinicFaults,rounds,inMm,travellers,repair,meet,moveWall,toFile,fromFile,pack,unpack}=require('./plans')
 
@@ -90,12 +92,38 @@ test('a saved plan reads back the same and carries its graph',()=>{
   assert.equal('widthMm' in back.doors[5],false)
 })
 
+test('the plan file is what its description says',async()=>{
+  const text=readFileSync(__dirname+'/plan-file.md','utf8'),written=JSON.parse(text.match(/```json\n([^]*?)```/)[1])
+  const plan=fromFile(JSON.stringify(written))
+  assert.deepEqual(inspect(plan),[])
+  assert.deepEqual(JSON.parse(toFile(plan,written.name)),written)
+  // Every field that can be saved is explained.
+  const full=clinic()
+  full.rooms[0].turnMm=1500
+  full.doors[0].closed=true
+  const {rooms,doors,obstacles,...rest}=JSON.parse(toFile(full))
+  for(const key of [...Object.keys(rest),'rooms','doors','obstacles',...[...rooms,...doors,...obstacles].flatMap(Object.keys)]) assert(text.includes('`'+key+'`'),key)
+  // The file to test a reader with, and the numbers given for it.
+  const saved=readFileSync(__dirname+'/clinic.json','utf8')
+  assert.equal(saved,toFile(clinic(),'Clinic')+'\n')
+  const reach=who=>8-analyze(fromFile(saved),'Reception','Toilet',travellers[who].flat,travellers[who].limits).blocked.length
+  assert.deepEqual([reach('foot'),reach('wheelchair')],[8,6])
+  // A file from elsewhere in metres.
+  const metres=fromFile('{"mmPerUnit":1000,"rooms":[{"name":"A","x":0,"y":0,"w":4,"h":3}],"doors":[{"x":4,"y":1.5,"widthMm":900}]}')
+  assert.deepEqual([metres.rooms[0].w,metres.doors[0].x,metres.doors[0].widthMm],[4000,4000,900])
+  // The link, read the way the description tells it.
+  const link=await pack(full),bytes=Buffer.from(link.slice(1),'base64url')
+  assert.equal(link[0],'1')
+  const inside=JSON.parse(inflateRawSync(bytes))
+  assert.deepEqual([inside.r[0],inside.d[0],inside.o[0]],[['Reception',0,0,6000,5000,1500],[3000,5000,1000,0,false,1],[12000,5000,1400,1000]])
+})
+
 test('files that are no plan say why',()=>{
   const code=text=>{
     try{fromFile(text)}catch(e){return e.code}
   }
   assert.equal(code('{'),'json')
-  for(const text of ['null','{}','{"rooms":[]}','{"rooms":[1]}','{"rooms":{}}','{"rooms":[{}],"mmPerUnit":0}']) assert.equal(code(text),'shape',text)
+  for(const text of ['null','{}','{"rooms":[]}','{"rooms":[1]}','{"rooms":{}}','{"rooms":[{}],"mmPerUnit":0}','{"schema":"floorplan/2","rooms":[{}]}']) assert.equal(code(text),'shape',text)
   assert.equal(code(JSON.stringify({rooms:Array(201).fill({})})),'large')
   assert.equal(code(' '.repeat(1e6+1)),'large')
   // Fields nobody asked for do not come along.

@@ -32,7 +32,7 @@ Open [index.html](index.html) in a browser. There is nothing to install, no serv
 | | The work in order: which door or cupboard to change first, and which rooms that opens |
 | | What happens when one door on the way is closed |
 
-**Save** writes one JSON file (`"schema": "floorplan/1"`, millimetres) with the plan and the connections derived from it. `engine.js` also runs in Node: `const {analyze, inspect, repairPlan} = require('./engine.js')`.
+**Save** writes one small JSON file in millimetres with the plan and the connections derived from it. Other programs can read or write it: [the plan file](plan-file.md), with [an example](clinic.json). `engine.js` also runs in Node: `const {analyze, inspect, repairPlan} = require('./engine.js')`.
 
 `?plan=` opens an example (`six`, `six-block`, `six-step`, `clinic-offset`, `clinic-repeat`, `clinic-cut`, `clinic-names`, `clinic-overlap`, `clinic-gap`, `clinic-coords`), `?lang=ko|en|ja` sets the language, and `?role=` opens one job: `desk` (review a plan), `field` (check one door), `owner` (read only), `staff` (a way this browser remembers), `guest` (the visitor page). Roles are views, not permissions.
 

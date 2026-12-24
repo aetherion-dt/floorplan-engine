@@ -152,6 +152,7 @@ function fromFile(text){
   if(text.length>planLimits.bytes) throw new FileError('large')
   let data
   try{data=JSON.parse(text)}catch{throw new FileError('json')}
+  if((data?.schema??'floorplan/1')!=='floorplan/1') throw new FileError('shape')
   const list=(key,need)=>{
     const rows=data?.[key]??(need?null:[])
     if(!Array.isArray(rows)||rows.some(r=>typeof r!=='object'||!r)) throw new FileError('shape')
