@@ -374,6 +374,13 @@ def apartment(browser):
         assert p.input_value('#start') == '3.00' and p.input_value('#end') == '3.01'
 
 
+# The headline of the answer on one line, and its text right below it.
+STACKED = '''() => {
+  const [a, b] = [...document.querySelectorAll('#answer p')].map(n => n.getBoundingClientRect())
+  return a.height < 34 && b.left === a.left && b.top >= a.bottom - 1 && b.top <= a.bottom + 8
+}'''
+
+
 def serve():
     """The folder on a local address, for what a file:// page cannot show."""
     from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -450,6 +457,7 @@ def record(browser):
         assert 'has been changed' in p.inner_text('#diagnostic')
         assert 'no record' in p.inner_text('#answer') and 'has been changed' in p.inner_text('#answer')
         assert p.is_hidden('#doors') and p.is_disabled('#play') and p.is_enabled('#refresh')
+        assert p.evaluate(STACKED), 'the reason belongs under the headline'
     finally:
         context.close()
         server.shutdown()
@@ -604,6 +612,7 @@ def layout(browser):
                             for button in p.locator(choice).all():
                                 button.click()
                                 assert p.evaluate(hidden) == 0, name + ': a room name covers a door number for ' + button.inner_text()
+                                assert p.evaluate(STACKED), name + ': the text is not right below the headline for ' + button.inner_text()
                         # The drawing itself is sticky below 1000 pixels, so what follows it is measured.
                         places = lambda: p.evaluate('ids => ids.map(id => Math.round(document.getElementById(id).getBoundingClientRect().top + scrollY))', fixed)
                         before = places()
@@ -614,6 +623,7 @@ def layout(browser):
                             p.click(choice + ' >> nth=' + ('2' if path == 'index.html' else '0'))
                             p.click('#answer .primary')
                             assert places() == before, name + ': the page jumps when a door is widened'
+                            assert path == 'index.html' or p.evaluate(STACKED), name + ': the text moves when a door is widened'
 
 
 parts = [sample, limits, drag, touch, hand, trace, files, link, roles, apartment, record, towers, opening, together, layout]

@@ -1,9 +1,10 @@
 /* The apartment and the 100 floors: what they add to plan.css. */
 #answer{min-height:0}
-.board #answer{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;align-items:center;min-height:66px;padding:2px 6px 10px}
+.board #answer{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;align-content:start;align-items:center;min-height:66px;padding:2px 6px 10px}
+.board #answer p{grid-column:1}
+.board #answer p:last-child{grid-column:1/-1}
 .board #answer .big{font-size:clamp(19px,2vw,24px)}
 .board #answer button{grid-column:2;grid-row:1/3;margin:0}
-.board #answer p:only-child{grid-row:1/3}
 /* Room for the longest text of each language, so nothing below moves. */
 #way{min-height:68px}
 #measure{min-height:42px}
@@ -78,7 +79,6 @@ text.door.fail,text.door.unsure{fill:var(--card)}
   .board #answer{padding:2px 5px 7px;min-height:101px}
   .board #answer .big{grid-column:1/3}
   .board #answer button{grid-row:2;padding:0 11px}
-  .board #answer p:only-child{grid-row:1/3}
   :root[lang=ko] .board #answer{min-height:79px}
   #doors{min-height:340px}
 }
