@@ -120,7 +120,8 @@ text.scale{fill:var(--mut)}
 #fixes .good-text{font-weight:600}
 
 dialog{width:min(440px,calc(100vw - 24px));padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink)}
-dialog[open]{display:grid;gap:10px}
+/* Safari fills the height of the screen unless the rows keep their own. */
+dialog[open]{display:grid;gap:10px;align-content:start;height:fit-content}
 dialog::backdrop{background:#0b1c3080}
 dialog button:not(.quiet){display:grid;gap:2px;padding:12px 14px;text-align:left}
 dialog small{font-weight:500}

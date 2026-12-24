@@ -225,7 +225,7 @@ function startEditor(first='clinic',traveller='wheelchair'){
   function showAnswer(){
     const box=$('answer'),big=(text,bad,small)=>el('p',{className:'big'+(bad?' bad-text':'')},el('span',{textContent:text}),small&&el('small',{textContent:small}))
     const show=(...parts)=>box.replaceChildren(...(plan.rooms.length?[el('p',{className:'asked',textContent:roomName(nameAt(from))+' → '+roomName(nameAt(to))+' · '+travellerName(who)})]:[]),...parts)
-    if(!plan.rooms.length) return show(big(T('방을 그려 주세요','Draw a room first','まず部屋を描いてください')))
+    if(!plan.rooms.length) return show(big(tool==='scale'?T('사진의 크기부터 맞춰 주세요','Set the scale of the picture','まず画像の縮尺を合わせてください'):T('방을 그려 주세요','Draw a room first','まず部屋を描いてください')))
     if(!result){
       const stop=faults.find(f=>f.stops)
       return show(big(T('도면부터 고쳐야 합니다','Fix the drawing first','先に図面を直してください'),true),el('p',{textContent:faultText(plan,stop).text}))
@@ -378,14 +378,21 @@ function startEditor(first='clinic',traveller='wheelchair'){
     const hint=text=>el('p',{className:'hint',textContent:text})
     if(tool==='scale'){
       const input=el('input',{type:'number',step:'any',min:0,inputMode:'decimal'})
-      const done=()=>marks.length===2&&Number(input.value)>0&&scalePicture(Number(input.value)*1000)
+      const words=hint(marks.length<2?T('1/3 · 길이를 아는 곳의 양 끝을 누르세요. 긴 벽일수록 정확합니다.','1/3 · Mark both ends of a length you know. A long wall works best.','1/3 · 長さが分かる場所の両端を押してください。長い壁ほど正確です。')
+        :T('1/3 · 두 점 사이의 실제 길이를 넣으세요.','1/3 · Enter the real length between the two points.','1/3 · 2点間の実際の長さを入力してください。'))
+      const done=()=>{
+        if(Number(input.value)>0) return scalePicture(Number(input.value)*1000)
+        input.setAttribute('aria-invalid','true')
+        words.setAttribute('role','alert')
+        words.className='hint bad-text'
+        words.textContent=T('0보다 큰 길이를 미터로 넣어 주세요.','Enter a length in metres, more than 0.','0より大きい長さをメートルで入力してください。')
+        input.focus({preventScroll:true})
+      }
       input.onkeydown=e=>{if(e.key==='Enter') done()}
-      box.replaceChildren(hint(marks.length<2?T('1/3 · 길이를 아는 곳의 양 끝을 누르세요. 긴 벽일수록 정확합니다.','1/3 · Mark both ends of a length you know. A long wall works best.','1/3 · 長さが分かる場所の両端を押してください。長い壁ほど正確です。')
-        :T('1/3 · 두 점 사이의 실제 길이를 넣으세요.','1/3 · Enter the real length between the two points.','1/3 · 2点間の実際の長さを入力してください。')),
+      box.replaceChildren(...[words,
         marks.length===2&&el('label',{className:'field'},el('span',{textContent:T('실제 길이','Real length','実際の長さ')}),el('span',{className:'unit'},input,'m')),
         marks.length===2&&el('button',{type:'button',className:'primary',textContent:T('맞추기','Set the scale','合わせる'),onclick:done}),
-        el('button',{type:'button',className:'quiet',textContent:T('건너뛰기','Skip','とばす'),onclick:()=>{marks=[];use('room')}}))
-      box.querySelectorAll('.false').forEach(n=>n.remove())
+        el('button',{type:'button',className:'quiet',textContent:T('건너뛰기','Skip','とばす'),onclick:()=>{marks=[];use('room')}})].filter(Boolean))
       if(marks.length===2) input.focus({preventScroll:true})
       return
     }
@@ -446,6 +453,11 @@ function startEditor(first='clinic',traveller='wheelchair'){
     if(tool!=='scale') marks=[]
     for(const b of $('tools').children) b.setAttribute('aria-pressed',b.dataset.tool===tool)
     refresh()
+  }
+  // A drawing begins with a step to read: on a phone it starts below the screen.
+  function begun(next){
+    use(next)
+    if($('item').getBoundingClientRect().bottom>innerHeight) map.parentNode.scrollIntoView()
   }
   function erase(){
     if(!pick) return
@@ -543,7 +555,8 @@ function startEditor(first='clinic',traveller='wheelchair'){
       return change(next,before)
     }
     if(tool==='scale'&&!did){
-      marks=marks.length>1?[p]:[...marks,p]
+      // Two marks in one place measure nothing: the second press moves the first.
+      marks=marks.length===1&&Math.hypot(p.x-marks[0].x,p.y-marks[0].y)>reach(false)?[...marks,p]:[p]
       showMap()
       return showItem()
     }
@@ -636,7 +649,7 @@ function startEditor(first='clinic',traveller='wheelchair'){
     picture=null
     say()
     startMine({mmPerUnit:1,rooms:[],doors:[],obstacles:[]})
-    use('room')
+    begun('room')
   }
   const askFile=kind=>{
     $('file').accept=kind
@@ -674,7 +687,7 @@ function startEditor(first='clinic',traveller='wheelchair'){
       picture={href:image.src,...size,k:mine?Math.max(...mine.rooms.map(r=>Math.max(r.x+r.w,r.y+r.h)))/long:20000/long}
       say()
       startMine(mine??{mmPerUnit:1,rooms:[],doors:[],obstacles:[]})
-      use('scale')
+      begun('scale')
     }
     image.onerror=()=>{
       URL.revokeObjectURL(image.src)

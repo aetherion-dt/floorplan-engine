@@ -213,6 +213,23 @@ def picture(width, height):
 
 def trace(browser):
     """A picture gets its scale from one known length."""
+    # On a phone the step to do now is on the screen together with the drawing.
+    for size in ((320, 640), (390, 844), (1440, 900)):
+        for lang, skip in (('ko', '건너뛰기'), ('en', 'Skip'), ('ja', 'とばす')):
+            with Visit(browser, size, 'lang=' + lang) as v:
+                p = v.page
+                p.click('#mine')
+                choices = p.locator('dialog button:not(.quiet)').evaluate_all('all => all.map(b => b.getBoundingClientRect().height)')
+                assert max(choices) < 100, 'a stretched window: ' + str(choices)
+                with p.expect_file_chooser() as chooser:
+                    p.click('#byPicture')
+                chooser.value.set_files({'name': 'plan.png', 'mimeType': 'image/png', 'buffer': picture(800, 500)})
+                p.wait_for_selector('#map .picture')
+                words = v.text('#item').split('\n')
+                assert len([w for w in words if w]) == 2 and words[0].startswith('1/3') and skip in words, words
+                p.wait_for_timeout(50)
+                top, bottom = p.evaluate("[document.getElementById('map').getBoundingClientRect().top, document.querySelector('#item button').getBoundingClientRect().bottom]")
+                assert top >= 0 and bottom <= size[1], '%s %s: %s to %s' % (size, lang, top, bottom)
     with Visit(browser) as v:
         p = v.page
         p.click('#mine')
@@ -225,6 +242,10 @@ def trace(browser):
         # Half the width of the picture is 6 m, so all of it is 12 m.
         p.mouse.click(box['x'] + box['width'] * .25, box['y'] + 60)
         p.mouse.click(box['x'] + box['width'] * .75, box['y'] + 60)
+        for wrong in ('', '-5'):
+            p.locator('#item input').fill(wrong)
+            p.locator('#item .primary').click()
+            assert 'more than 0' in v.text('#item') and p.get_attribute('#item input', 'aria-invalid') == 'true'
         p.locator('#item input').fill('6')
         p.keyboard.press('Enter')
         assert '2/3' in v.text('#item')
