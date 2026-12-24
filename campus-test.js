@@ -124,3 +124,15 @@ assert.deepEqual(explain([...bothLifts,'Bridge']),[
 assert.deepEqual(explain([...bothLifts,'Bridge'],false),[{reopen:['Bridge'],edges:74}])
 assert.deepEqual(c.reopeningOptions('B32-M1','B32-M2',{closed:bothLifts}),[])
 console.log('Reopening diagnostics passed')
+
+// The floors add up to the ranking, and a way is the sum of its parts.
+for(const origin of ['A01-Z4','B32-M6']) for(const flat of [true,false]) for(const {name,lost,longer} of c.closureImpact(origin,flat)){
+  const floors=[...c.floorImpact(origin,flat,name==='Both lifts'?bothLifts:[name]).values()]
+  assert.equal(floors.length,100)
+  assert.equal(floors.reduce((sum,f)=>sum+f.lost,0),lost)
+  assert.equal(floors.reduce((sum,f)=>sum+f.longer,0),longer)
+}
+assert.deepEqual(c.measure(trip()),{metres:170,floors:47,bridges:2})
+assert.deepEqual(c.measure(trip({closed:['West lift']})),{metres:330,floors:47,bridges:2})
+assert.deepEqual(c.measure(c.route('A01-M1','A01-M1')),{metres:0,floors:0,bridges:0})
+console.log('Floor by floor impact and distances passed')

@@ -36,17 +36,17 @@ Open [index.html](index.html) in a browser. There is nothing to install, no serv
 
 `?plan=` opens an example (`six`, `six-block`, `six-step`, `clinic-offset`, `clinic-repeat`, `clinic-cut`, `clinic-names`, `clinic-overlap`, `clinic-gap`, `clinic-coords`), `?lang=ko|en|ja` sets the language, and `?role=` opens one job: `desk` (review a plan), `field` (check one door), `owner` (read only), `staff` (a way this browser remembers), `guest` (the visitor page). Roles are views, not permissions.
 
-## Two more pages
+## Two more questions
 
-These are in English only and still have an older layout.
-
-- [ifc.html](ifc.html): door widths of one apartment from a published building model, checked one by one. [Notes](ifc-notes.md)
-- [campus.html](campus.html): room search and lift or bridge closures over 100 synthetic floors. [Notes](campus-notes.md)
+| | |
+| --- | --- |
+| [![Seven doors of an apartment at their recorded positions; door 2 is too narrow for a wheelchair.](docs/images/apartment.png)](ifc.html) | [![Three towers with the floors that a closed west lift makes longer to reach, and the plan of floor 48 with the detour.](docs/images/towers.png)](campus.html) |
+| **[Can a wheelchair pass every door of this real apartment?](ifc.html)** No, only 6 of 7. The widths come from a published design model; nobody measured them on site. Try other widths, an error at each door post, or a wider door. [Notes](ifc-notes.md) | **[Which closed lift or bridge cuts off the most rooms?](campus.html)** In three made-up towers with 100 floors it is the bridges: 1,440 of 1,799 rooms, seen from tower A, floor 1. Close something else and compare the floors, the plan and the detour. [Notes](campus-notes.md) |
 
 ## How it was checked
 
 ```sh
-node --test engine.test.js plans.test.js
+node --test engine.test.js plans.test.js door-check.test.js
 node campus-test.js && node ifc-infer-test.js
 
 pip install playwright && python3 -m playwright install chromium webkit
@@ -57,8 +57,9 @@ ENGINE=webkit python3 check.py
 - Walking distances against a flood fill of 300 random furnished rooms.
 - Routes against an exhaustive search of 150 random plans, and the order of work on 150 more: after the last step every room is open.
 - Every example fault is found under its own name, and its repair clears it.
-- `check.py` uses the page like a visitor in Chromium and WebKit: dragging, touch (Chromium only), keyboard, tracing, saving, links and roles; no sideways scrolling, no text cut off and nothing jumping at 320, 390, 820 and 1440 pixels in three languages, light and dark.
-- `ifc-test.js` and `campus-browser-test.js` check the two other pages. They need `playwright-core` and an installed Chrome.
+- The apartment: the stored widths, rooms and door positions against the full extract of the model, and 56 ways at six widths against a separate walk through it.
+- The 100 floors: the grid, shafts and bridges, and for every closure the sum over all floors against the ranking.
+- `check.py` uses the three pages like a visitor in Chromium and WebKit: dragging, touch (Chromium only), keyboard, tracing, saving, links, roles, closures, room search, a failed download and an altered record. No sideways scrolling, no text cut off and nothing jumping at 320, 390, 820 and 1440 pixels and on a phone held sideways, in three languages, light and dark. At 390 pixels a control and what it changes are on the screen together.
 
 ## Limits
 
@@ -70,6 +71,6 @@ ENGINE=webkit python3 check.py
 ## Data and licences
 
 - The clinic, the six-room plans and the 100 floors are made up for this project.
-- `ifc-graph.json`, `ifc-augmented.json`, `ifc-evidence.json` and `ifc-snapshot.js` are adapted from the [Schependomlaan model](https://github.com/openBIMstandards/Archive-DataSetSchependomlaan/tree/e6971d897b60f04ea28b4e3f2acf80d05f269197) by ROOT bv, © original owners, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The [notes](ifc-notes.md) list what was changed.
+- `apartment.js`, `ifc-graph.json`, `ifc-augmented.json`, `ifc-evidence.json` and `ifc-snapshot.js` are adapted from the [Schependomlaan model](https://github.com/openBIMstandards/Archive-DataSetSchependomlaan/tree/e6971d897b60f04ea28b4e3f2acf80d05f269197) by ROOT bv, © original owners, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The [notes](ifc-notes.md) list what was changed.
 - No third-party code is included.
 - This repository has no licence of its own yet.

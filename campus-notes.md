@@ -1,25 +1,26 @@
 # 100 floors: rooms, lifts and bridges
 
-Open [campus.html](campus.html). `?role=desk`, `?role=field` and `?role=staff` open one job each. `staff` looks up rooms without closure controls. Choose From or To, search for a code such as C48-M1 and select a result. Enter selects the first match. Cancel returns to the endpoint button. The floor picker follows the route. Expand Floor-by-floor directions for individual segments.
+[campus.html](campus.html) asks which closed lift or bridge cuts off the most rooms. Seen from tower A, floor 1, without stairs, the bridges do: 1,440 of the 1,799 other rooms. With both lifts closed at the same time it is 1,746.
 
-The separate synthetic graph covers A01–A20, B01–B32 and C01–C48. Each 1,800 m² floor has a 2 × 9 grid of 10 m squares including six meeting rooms. Prefix lookup returns up to eight visible matches. A floor index limits rendering to 18 cells. Adjacent cells share a modeled door. Two lifts and stairs connect consecutive levels. Bridges link A–B and B–C on floor 01.
+## The buildings
 
-Try A01-Z4 to C48-M1. Closing West lift adds 16 graph edges. Closing both lifts removes the step-free route. Allowing stairs restores connectivity. These closures are local simulations across all towers. Step-free excludes stair edges only. This graph applies no door widths, lift schedules or capacity.
+Everything is made up: tower A has 20 floors, tower B 32 and tower C 48. Each floor has 18 squares of 10 m in two rows, six meeting rooms (M1 to M6) and twelve other rooms (Z1 to Z12). Neighbouring rooms share a door. The west lift is at Z4, the stairs at Z8 and the east lift at Z12. Bridges join A to B and B to C on floor 1.
 
-Run `node campus-test.js` for graph invariants, closures and 1,000 searches plus 1,000 routes. It reports local timings without rendering. With `playwright-core` and Chrome installed, run `node campus-browser-test.js` for five viewport sizes. The checks cover visible bounds, hit testing, zero page scroll, keyboard focus and a reduced-height search window. The closure timing includes automation overhead through the DOM assertion.
+Closing a lift closes that side in all three towers. Closing the bridges closes both.
 
-## Multi-building quality checks
+## What the numbers mean
 
-Before routing, the synthetic campus validates each floor's grid and zone index, every directed adjacency, the designated stair and lift shafts, and the two level-01 bridge pairs. Run `node campus-test.js` to check seven malformed fixtures plus 200 routes from all floors to the top floors of the other towers, each with bridges open and closed. These rules describe this specific campus layout.
+- **Cut off** counts the rooms that could be reached before and cannot be reached now. **Longer way** counts the rooms that take more steps than before. Both are seen from the chosen start.
+- A step is one room, one floor or one bridge. The way with the fewest steps is shown. The distance counts 10 m for each step to the next room. Waiting for a lift, riding it and the length of a bridge are not included.
+- **Blocked in …** names the floor where the usual way meets the closure. **If reopened** lists every smallest set of closures that would have to end for this trip, each found by searching again.
+- After something reopens, the page says how many rooms can be reached again, or how many are closer again.
 
-## Closure priorities
+Door widths, lift capacity and timetables are not part of this model. It says nothing about evacuation or how often a lift fails.
 
-Expand Largest disruption in the campus desk or field view. Each scenario compares the selected start against every other zone with the same step setting and all links open. Scenarios rank first by lost destinations, then destinations requiring longer routes, then total additional edges across remaining routes. Selecting a scenario previews its effect on the selected trip. Counts describe synthetic network access only. They do not estimate incident likelihood, occupant exposure or evacuation safety.
+## Views
 
-## Reopening a route
+`?role=staff` opens the room search without closures and `?role=field` the check of a detour. `?role=desk` opens the whole page. Roles are views, not permissions.
 
-In the campus demo, keep the default trip and Step-free only enabled. Select Both lifts, then West lift, then All open. Reopening the east lift restores the trip at 82 edges. Reopening the west lift shortens it to 66. The comparison separates newly reachable destinations from already reachable destinations with shorter paths. It clears on a change of endpoints, step setting or unrelated closure. These are simulated graph changes, not live equipment status or travel times.
+## Checks
 
-## Why a campus trip is blocked
-
-When no route exists, the status shows the simulated closure and which reopening would restore the trip. Each option is checked by rerunning the search with the same step preference and endpoints. Removing any reopening from an option would leave the trip blocked. The preview never changes the selected closure. Edge counts measure graph transitions, not time or physical distance.
+`node campus-test.js` checks the grid, the connections, the shafts and the bridges, finds seven deliberately broken copies, compares 200 trips to the top floors with the bridges open and closed, and runs 1,000 searches and 1,000 routes. It also adds up the floors of every closure and compares the sum with the ranking. `check.py` uses the page in Chromium and WebKit.

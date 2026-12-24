@@ -1,4 +1,4 @@
-"""Uses the plan page as a visitor would, in a real browser.
+"""Uses the three pages as a visitor would, in a real browser.
 
     python3 check.py                 # Chromium
     ENGINE=webkit python3 check.py
@@ -10,14 +10,14 @@ import json, os, pathlib, struct, sys, tempfile, zlib
 from playwright.sync_api import sync_playwright
 
 here = pathlib.Path(__file__).resolve().parent
-home = (here / 'index.html').as_uri()
+site = here.as_uri() + '/'
 engine = os.environ.get('ENGINE', 'chromium')
 
 
 class Visit:
     """One browser tab, with every script error collected."""
 
-    def __init__(self, browser, size=(1440, 900), query='lang=en', hash='', touch=False, **more):
+    def __init__(self, browser, size=(1440, 900), query='lang=en', hash='', touch=False, path='index.html', **more):
         options = dict(viewport={'width': size[0], 'height': size[1]}, has_touch=touch, accept_downloads=True, **more)
         if touch and engine == 'chromium':
             options['is_mobile'] = True
@@ -26,7 +26,7 @@ class Visit:
         self.errors = []
         self.page.on('pageerror', lambda e: self.errors.append(str(e)))
         self.page.on('console', lambda m: m.type == 'error' and self.errors.append(m.text))
-        self.page.goto(home + '?' + query + hash)
+        self.page.goto(site + path + '?' + query + hash)
         self.page.wait_for_selector('html.ready')
         self.page.wait_for_timeout(120)
 
@@ -319,33 +319,228 @@ def roles(browser):
         assert 'Arrive at Staff' in v.text('.steps li:last-child')
 
 
+def apartment(browser):
+    """The answer, a wider door, widths to a tenth of a millimetre, one way."""
+    with Visit(browser, path='ifc.html') as v:
+        p = v.page
+        p.wait_for_selector('#answer button')
+        assert 'only 6 of 7 doors' in v.text('#answer') and '0.22 m too narrow' in v.text('#answer')
+        assert 'confirmed unchanged' in v.text('#record')
+        assert 'design model' in v.text('.lead') and 'CC BY 4.0' in v.text('.source') and 'Changes' in v.text('.source')
+        p.click('#answer button')
+        assert 'Yes, all 7 doors' in v.text('#answer')
+        p.click('#answer button')
+        assert 'only 6 of 7' in v.text('#answer')
+        # The unit changes the number, not the width.
+        for unit, value in (('mm', '900'), ('cm', '90'), ('m', '0.90')):
+            p.select_option('#unit', unit)
+            assert p.input_value('#width') == value and 'only 6 of 7' in v.text('#answer')
+        p.select_option('#unit', 'mm')
+        for value, count in (('680', 'Yes, all 7'), ('680.1', 'only 6 of 7'), ('930', 'only 6 of 7'), ('930.1', 'No, all 7')):
+            p.fill('#width', value)
+            assert count in v.text('#answer'), (value, v.text('#answer'))
+        p.select_option('#error', '5')
+        for value, count in (('670', 'Yes, all 7'), ('670.1', 'Measure first: 1 door'), ('940', '1 too narrow, 6 unclear'), ('940.1', 'No, all 7')):
+            p.fill('#width', value)
+            assert count in v.text('#answer'), (value, v.text('#answer'))
+        p.fill('#width', '930')
+        p.select_option('#start', '3.06')
+        assert 'Measure first: Door 7' in v.text('#measure') and '6 rooms' in v.text('#measure')
+        p.fill('#width', '')
+        assert p.get_attribute('#width', 'aria-invalid') == 'true'
+        p.keyboard.press('Tab')
+        assert p.input_value('#width') == '930'
+        # One way: by picture, by list, step by step.
+        p.select_option('#error', '0')
+        p.click('#who button >> nth=0')
+        p.select_option('#start', '3.00')
+        p.locator('#map [data-room="3.01"]').click()
+        assert p.input_value('#end') == '3.01' and 'Stops at door 2' in v.text('#way')
+        p.click('#next')
+        assert p.locator('#map .walker.stuck').count() == 1
+        p.select_option('#end', '3.06')
+        for _ in range(3):
+            p.click('#next')
+        assert p.locator('#map .walker').count() == 1 and p.locator('#map .walker.stuck').count() == 0
+        p.click('#play')
+        assert p.locator('#map .way.ahead').count() == 1
+        p.click('#doors button >> nth=4')
+        assert p.locator('#map .halo').count() == 1 and p.get_attribute('#doors button >> nth=4', 'aria-pressed') == 'true'
+        p.click('#readings summary')
+        lines = p.locator('#scans button').all_inner_texts()
+        assert len(lines) == 4 and 'Living room' in lines[1] and '0.22 m too narrow' in lines[2] and '4 seconds' in lines[3], lines
+        p.locator('#scans button').nth(2).click()
+        assert p.input_value('#start') == '3.00' and p.input_value('#end') == '3.01'
+
+
+def record(browser):
+    """Only the unchanged record is used, and a failed download explains itself."""
+    from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+    import functools, threading
+
+    class Quiet(SimpleHTTPRequestHandler):
+        def log_message(self, *args):
+            pass
+    server = ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=str(here)))
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    context = browser.new_context(viewport={'width': 1440, 'height': 900})
+    try:
+        p = context.new_page()
+        address = 'http://127.0.0.1:%d/ifc.html?lang=en' % server.server_port
+        replies = [dict(status=503, body='offline'), dict(status=200, body='partial'), None]
+
+        def answer(route):
+            reply = replies.pop(0)
+            headers = {'access-control-allow-origin': '*'}
+            route.fulfill(headers=headers, **reply) if reply else route.abort()
+        p.route('https://**/*', answer)
+        p.goto(address)
+        p.wait_for_selector('#answer button')
+        for expected in ('HTTP 503', 'not the expected revision', 'download failed'):
+            p.click('#refresh')
+            p.wait_for_function('t => !document.getElementById("refresh").disabled && document.getElementById("diagnostic").textContent.includes(t)', arg=expected)
+            assert 'stays in use' in p.inner_text('#diagnostic') and 'only 6 of 7' in p.inner_text('#answer')
+        # A record that was tampered with is not shown.
+        text = (here / 'ifc-snapshot.js').read_text().replace('930', '931', 1)
+        p.route('**/ifc-snapshot.js', lambda route: route.fulfill(body=text, content_type='text/javascript'))
+        p.goto(address)
+        p.wait_for_selector('#diagnostic:not([hidden])')
+        assert 'has been changed' in p.inner_text('#diagnostic') and 'no record' in p.inner_text('#answer')
+        assert p.locator('#doors button').count() == 0 and p.is_disabled('#play') and p.is_enabled('#refresh')
+    finally:
+        context.close()
+        server.shutdown()
+
+
+def towers(browser):
+    """Closures, the floors they cut off, the detour and the search."""
+    with Visit(browser, path='campus.html') as v:
+        p = v.page
+        row = lambda name: p.locator('#closures button', has_text=name)
+        assert 'Bridges: 1,440 of 1,799 rooms' in v.text('#answer') and '1,746' in v.text('#answer')
+        # It opens on the answer: towers B and C are cut off, the trip ends at the bridge.
+        assert p.locator('#towers .storey.lost').count() == 2 and p.locator('#towers .way').count() == 0
+        assert 'Blocked in tower A, floor 1' in v.text('#status') and 'Bridges 170 m' in v.text('#status')
+        assert p.input_value('#level') == 'A01' and '✕ Bridge to B' in p.text_content('#floor')
+        assert p.locator('#floor .usual-way').count() == 1
+        row('Both lifts').click()
+        assert 'Blocked in tower C, floor 1' in v.text('#status') and 'West lift 170 m' in v.text('#status') and 'East lift 330 m' in v.text('#status')
+        # 97 floors above the ground floors, in three blocks.
+        assert p.locator('#towers .storey.lost').count() == 3 and p.input_value('#level') == 'C01'
+        row('West lift').click()
+        assert '170 m → 330 m' in v.text('#status') and '1,746 rooms can be reached again' in v.text('#status')
+        assert p.locator('#towers .way').count() == 1 and p.locator('#towers .usual-way').count() == 1
+        assert p.locator('#floor .cell.longer').count() == 15 and p.locator('#floor .way').count() == 1
+        row('All open').click()
+        assert '170 m' in v.text('#status') and '1,552 rooms are closer again' in v.text('#status')
+        p.uncheck('#flat')
+        assert '1,440' in v.text('#answer .big') and 'stairs still work' in v.text('#answer')
+        row('Both lifts').click()
+        assert 'Stairs from floor 1 to 48' in v.text('#route')
+        p.check('#flat')
+        row('All open').click()
+        # Search with the keyboard.
+        p.click('#to')
+        p.keyboard.type('C49')
+        assert 'No such room' in v.text('#count')
+        p.fill('#query', 'B32-M6')
+        p.keyboard.press('Enter')
+        assert p.input_value('#level') == 'B32' and 'Meeting room 6' in v.text('#to')
+        assert p.evaluate('document.activeElement.id') == 'to'
+        p.click('#from')
+        p.fill('#query', 'b32 m6')
+        p.locator('#matches button').first.click()
+        assert 'same room' in v.text('#status') and '1,224 of 1,799' in v.text('#answer') and '1,782' in v.text('#answer')
+        p.click('#from')
+        p.keyboard.press('Escape')
+        assert not p.is_visible('#picker')
+        # Another floor: with the buttons, in the towers, and a room as destination.
+        p.click('#down')
+        assert p.input_value('#level') == 'B31'
+        row('West lift').click()
+        assert p.input_value('#level') == 'B31', 'a floor chosen by hand must stay'
+        box = p.locator('#towers').bounding_box()
+        p.mouse.click(box['x'] + 60, box['y'] + box['height'] - 24)
+        assert p.input_value('#level') == 'A01'
+        p.locator('#floor [data-zone="A01-M3"]').click()
+        assert 'Meeting room 3' in v.text('#to')
+    with Visit(browser, path='campus.html', query='lang=en&role=staff') as v:
+        assert v.text('#title') == 'Find a meeting room' and not v.page.is_visible('#closures') and not v.page.is_visible('#answer')
+        assert '170 m' in v.text('#status')
+    with Visit(browser, path='campus.html', query='lang=ko&role=field') as v:
+        assert v.text('#title') == '돌아가는 길 확인' and v.page.is_visible('#closures')
+
+
+def together(browser):
+    """On a phone the control and what it changes are on the screen at once."""
+    for path, control, result in (('campus.html', '#closures button', ['#status', '#towers', '#floor']),
+                                  ('ifc.html', '#who button', ['#answer', '#map'])):
+        for size in ((390, 844), (820, 1180), (1440, 900)):
+            with Visit(browser, size, path=path, touch=size[0] < 1000) as v:
+                p = v.page
+                p.wait_for_selector(result[0] + ' > *')
+                for button in p.locator(control).all():
+                    button.scroll_into_view_if_needed()
+                    button.click()
+                    for selector in result + [None]:
+                        node = p.locator(selector) if selector else button
+                        box = node.bounding_box()
+                        assert box['y'] > -2 and box['y'] + box['height'] <= size[1] + 2, (path, size, selector, button.inner_text(), box)
+                        if selector is None:
+                            top = p.evaluate('([x, y]) => document.elementFromPoint(x, y)?.closest("button")?.value', [box['x'] + 20, box['y'] + box['height'] / 2])
+                            assert top == button.get_attribute('value'), (path, size, 'covered', button.inner_text())
+
+
 def layout(browser):
     """Nothing sticks out, nothing jumps, everything can be pressed."""
-    for size in ((320, 640), (390, 844), (820, 1180), (1440, 900)):
-        for lang, scheme in (('ko', 'light'), ('en', 'dark'), ('ja', 'light')):
-            with Visit(browser, size, 'lang=' + lang, touch=size[0] < 1000, color_scheme=scheme) as v:
-                p = v.page
-                name = '%s %s %s' % (size[0], lang, scheme)
-                assert p.evaluate('document.documentElement.scrollWidth <= innerWidth'), name + ': wider than the screen'
-                assert p.get_attribute('html', 'lang') == lang and p.get_attribute('html', 'data-theme') == scheme
-                small = p.locator('main :is(button, select, input:not([type=checkbox], [type=range], [type=file]))').evaluate_all(
-                    'all => all.filter(n => n.offsetParent && n.getBoundingClientRect().height < 39.5).map(n => n.id || n.textContent)')
-                assert not small, name + ': too small to press: ' + str(small)
-                cut = p.locator('main :is(button, .big, p, h2, #who span)').evaluate_all(
-                    'all => all.filter(n => n.offsetParent && n.scrollWidth > n.clientWidth + 1 && getComputedStyle(n).display !== "inline").map(n => n.textContent)')
-                assert not cut, name + ': text is cut: ' + str(cut)
-                # The drawing itself is sticky below 1000 pixels, so what follows it is measured.
-                places = lambda: p.evaluate('["item", "src", "who", "limits"].map(id => Math.round(document.getElementById(id).getBoundingClientRect().top + scrollY))')
-                before = places()
-                for button in p.locator('#who button').all():
-                    button.click()
-                    assert places() == before, '%s: the page jumps for %s: %s %s' % (name, button.inner_text(), before, places())
-                p.click('#who button:nth-of-type(3)')
-                p.click('#answer .primary')
-                assert places() == before, name + ': the page jumps when a door is widened'
+    pages = (('index.html', ['item', 'src', 'who', 'limits'], '#who button'),
+             ('ifc.html', ['who', 'width', 'start', 'doors'], '#who button'),
+             ('campus.html', ['closures', 'from', 'flat'], '#closures button'))
+    for path, fixed, choice in pages:
+        for size in ((320, 640), (390, 844), (844, 390), (820, 1180), (1440, 900)):
+            for lang in ('ko', 'en', 'ja'):
+                for scheme in ('light', 'dark'):
+                    with Visit(browser, size, 'lang=' + lang, touch=size[0] < 1000, color_scheme=scheme, path=path) as v:
+                        p = v.page
+                        p.wait_for_selector('#answer > *')
+                        name = '%s %s %s %s' % (path, size[0], lang, scheme)
+                        assert p.evaluate('document.documentElement.scrollWidth <= innerWidth'), name + ': wider than the screen'
+                        assert p.get_attribute('html', 'lang') == lang and p.get_attribute('html', 'data-theme') == scheme
+                        # Text that stayed in another language.
+                        if lang != 'en':
+                            left = p.locator('[data-ko]').evaluate_all('(all, l) => all.filter(n => n.textContent !== n.dataset[l]).map(n => n.textContent)', lang)
+                            assert not left, name + ': not translated: ' + str(left)
+                        small = p.locator('main :is(button, select, input:not([type=checkbox], [type=range], [type=file]))').evaluate_all(
+                            'all => all.filter(n => n.offsetParent && n.getBoundingClientRect().height < 39.5).map(n => n.id || n.textContent)')
+                        assert not small, name + ': too small to press: ' + str(small)
+                        cut = p.locator('main :is(button, .big, p, h2, #who span, #closures span, #doors span)').evaluate_all(
+                            'all => all.filter(n => n.offsetParent && n.scrollWidth > n.clientWidth + 1 && getComputedStyle(n).display !== "inline").map(n => n.textContent)')
+                        assert not cut, name + ': text is cut: ' + str(cut)
+                        # Room names keep off the door numbers.
+                        if path == 'ifc.html':
+                            hidden = '''() => {
+                              const names = [...document.querySelectorAll('#map .spot rect')].map(n => n.getBoundingClientRect())
+                              return [...document.querySelectorAll('#map circle.door')].filter(n => {
+                                const d = n.getBoundingClientRect(), x = d.x + d.width / 2, y = d.y + d.height / 2
+                                return names.some(r => Math.hypot(x - Math.max(r.left, Math.min(x, r.right)), y - Math.max(r.top, Math.min(y, r.bottom))) < d.width / 2 - 2)
+                              }).length
+                            }'''
+                            for button in p.locator(choice).all():
+                                button.click()
+                                assert p.evaluate(hidden) == 0, name + ': a room name covers a door number for ' + button.inner_text()
+                        # The drawing itself is sticky below 1000 pixels, so what follows it is measured.
+                        places = lambda: p.evaluate('ids => ids.map(id => Math.round(document.getElementById(id).getBoundingClientRect().top + scrollY))', fixed)
+                        before = places()
+                        for button in p.locator(choice).all():
+                            button.click()
+                            assert places() == before, '%s: the page jumps for %s: %s %s' % (name, button.inner_text(), before, places())
+                        if path != 'campus.html':
+                            p.click(choice + ' >> nth=' + ('2' if path == 'index.html' else '0'))
+                            p.click('#answer .primary')
+                            assert places() == before, name + ': the page jumps when a door is widened'
 
 
-parts = [sample, limits, drag, touch, hand, trace, files, link, roles, layout]
+parts = [sample, limits, drag, touch, hand, trace, files, link, roles, apartment, record, towers, together, layout]
 if __name__ == '__main__':
     chosen = [f for f in parts if not sys.argv[1:] or f.__name__ in sys.argv[1:]]
     failed = 0

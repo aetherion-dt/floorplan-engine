@@ -116,6 +116,20 @@ function buildCampus(){
     }
     return path.reverse()
   }
+  // What a closure does to every floor, seen from one room.
+  function floorImpact(start,flat,closed){
+    const before=walk(start,{flat}).distance,after=walk(start,{flat,closed}).distance,out=new Map()
+    for(const [level,cells] of floors){
+      const lost=cells.filter(({n})=>before[n]>=0&&after[n]<0).length
+      out.set(level,{lost,longer:cells.filter(({n})=>after[n]>before[n]).length})
+    }
+    return out
+  }
+  // A step to the next room is 10 m; lifts, stairs and bridges are counted.
+  function measure(path){
+    const count=test=>path.slice(1).filter(s=>test(s.via)).length
+    return {metres:10*count(via=>!via),floors:count(via=>via&&via!=='Bridge'),bridges:count(via=>via==='Bridge')}
+  }
   // Validate the fixed fixture once before serving any routes.
   function validate(){
     const bridges=new Map([['A01-Z12','B01-Z4'],['B01-Z12','C01-Z4']])
@@ -161,6 +175,6 @@ function buildCampus(){
     return true
   }
   validate()
-  return {towers,zones,floors,links,search,route,closureImpact,recovery,reopeningOptions,validate}
+  return {towers,zones,floors,links,search,walk,route,closureImpact,floorImpact,measure,recovery,reopeningOptions,validate}
 }
 if(typeof module!=='undefined') module.exports=buildCampus

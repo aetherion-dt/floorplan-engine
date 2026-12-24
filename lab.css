@@ -149,10 +149,6 @@ small,
   justify-content: center;
   white-space: nowrap;
 }
-.mast nav small {
-  margin-left: 5px;
-  font-weight: 500;
-}
 .mast nav a:hover {
   color: var(--ink);
 }
@@ -549,6 +545,14 @@ footer p {
   }
   .card {
     padding: 12px;
+  }
+}
+/* Two lines for the name keep the header in one row. */
+@media (max-width: 374px) {
+  .mast .brand {
+    flex: 1 1 0;
+    white-space: normal;
+    line-height: 1.25;
   }
 }
 @media (max-width: 560px) {

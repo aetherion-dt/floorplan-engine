@@ -5,7 +5,7 @@ const root=document.documentElement
 const $=id=>document.getElementById(id)
 const pages=[
   ['index.html','도면','Plan','図面'],
-  ['ifc.html','실제 도면','Real building','実際の建物'],
+  ['ifc.html','실제 집','Apartment','実際の住戸'],
   ['campus.html','100개 층','100 floors','100階']
 ]
 const themeKey='labs-theme'
@@ -85,8 +85,6 @@ function words(){
   for(const {a,page,names} of links){
     a.href=link(page)
     a.textContent=T(...names)
-    // These two pages are still in English only; say so before the click.
-    if(lang!=='en'&&page!=='index.html') a.append(' ',el('small',{textContent:'EN'}))
   }
   for(const node of document.querySelectorAll('[data-ko]')){
     node.dataset.en??=node.textContent.trim().replace(/\s+/g,' ')
