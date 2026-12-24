@@ -203,3 +203,6 @@ dialog small{font-weight:500}
   :root[lang] .tools+#answer{min-height:123px}
   .item{min-height:186px}
 }
+@media(max-width:345px){
+ #bar .field select,.item .head select,.ends select{padding-inline:8px 22px;font-size:13px;letter-spacing:-.03em}
+}
