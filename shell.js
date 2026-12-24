@@ -117,4 +117,8 @@ addEventListener('storage',e=>{if(e.key===themeKey||e.key===null) paint()})
 for(const node of document.querySelectorAll('[data-icon]')) node.append(icon(node.dataset.icon))
 paint()
 words()
-root.classList.add('ready')
+// Language and theme are known: the title can be read. A role changes the title,
+// so there it waits like the rest.
+root.classList.toggle('titled',!new URLSearchParams(location.search).has('role'))
+// The scripts stand at the end of the page, so by then all of them have run.
+document.addEventListener('DOMContentLoaded',()=>root.classList.add('ready'))

@@ -68,6 +68,9 @@
 
   /* Drawing: doors at their recorded place, bands to the middle of the rooms. */
   const box={x:2150,y:13150,w:12400,h:7900}
+  // Known before the record is read, so the page keeps its layout when it comes.
+  map.setAttribute('viewBox','0 0 '+box.w+' '+box.h)
+  map.style.setProperty('--shape',(box.w/box.h).toFixed(3))
   const flip=([x,y])=>[x-box.x,box.y+box.h-y]
   const node=(tag,attrs,...children)=>{
     const n=document.createElementNS('http://www.w3.org/2000/svg',tag)
@@ -96,8 +99,6 @@
   }
   const pen=document.createElement('canvas').getContext('2d')
   function draw(checks,trip,reach){
-    map.setAttribute('viewBox','0 0 '+box.w+' '+box.h)
-    map.style.setProperty('--shape',(box.w/box.h).toFixed(3))
     const u=Math.max(box.w/(map.clientWidth||700),box.h/(map.clientHeight||440)),phone=box.w/u<520,tiny=box.w/u<330,text=tiny?12:phone?13:14,out=[]
     for(const {door} of checks) for(const room of [door.a,door.b]) out.push(node('polyline',{points:points(leg(door,room)),class:'band','stroke-width':(phone?20:34)*u}))
     if(trip?.path.length){
@@ -225,8 +226,10 @@
     $('diagnostic').textContent=trouble?.()??''
     for(const id of ['width','slide','error','start','end','swap','play','next','unit']) $(id).disabled=!record
     showFound()
+    document.querySelector('.doors').hidden=!record&&!!trouble
     if(!record){
-      $('answer').replaceChildren(el('p',{className:'big',textContent:trouble?T('확인할 자료가 없습니다','There is no record to check','確認する資料がありません'):T('기록을 확인하는 중','Checking the record','記録を確認中')}))
+      showWho()
+      $('answer').replaceChildren(el('p',{className:'big',textContent:trouble?T('확인할 자료가 없습니다','There is no record to check','確認する資料がありません'):T('기록을 확인하는 중','Checking the record','記録を確認中')}),...(trouble?[el('p',{textContent:trouble()})]:[]))
       return
     }
     const list=edges(),checks=list.map(d=>checkDoor(d,need,error)),trip=checkTrip(list,start,end,need,error)
@@ -264,8 +267,13 @@
     heads.forEach((h,i)=>h.textContent=[T('누가','Who','だれが'),T('문','Doors','ドア'),T('방','Rooms','部屋')][i])
     for(const [key,{button,cells}] of rows){
       const mm=kinds[key]??(who==='own'?need:null)
+      button.disabled=!list
       button.setAttribute('aria-pressed',key===who)
       cells[0].textContent=travellerName(key)+(mm?' '+width(mm).replace(' ','\u00a0'):'')
+      if(!list){
+        cells[1].textContent=cells[2].textContent='–'
+        continue
+      }
       const doors=mm&&list.filter(d=>checkDoor(d,mm,error).state==='pass').length,reached=mm&&1+reachable(list,rooms,start,mm,error).filter(r=>r.trip?.state==='pass').length
       cells[1].textContent=mm?doors+' / '+list.length:'–'
       cells[2].textContent=mm?reached+' / '+rooms.length:'–'

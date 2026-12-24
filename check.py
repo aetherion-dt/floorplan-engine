@@ -17,7 +17,7 @@ engine = os.environ.get('ENGINE', 'chromium')
 class Visit:
     """One browser tab, with every script error collected."""
 
-    def __init__(self, browser, size=(1440, 900), query='lang=en', hash='', touch=False, path='index.html', **more):
+    def __init__(self, browser, size=(1440, 900), query='lang=en', hash='', touch=False, path='index.html', script='', **more):
         options = dict(viewport={'width': size[0], 'height': size[1]}, has_touch=touch, accept_downloads=True, **more)
         if touch and engine == 'chromium':
             options['is_mobile'] = True
@@ -26,6 +26,7 @@ class Visit:
         self.errors = []
         self.page.on('pageerror', lambda e: self.errors.append(str(e)))
         self.page.on('console', lambda m: m.type == 'error' and self.errors.append(m.text))
+        self.page.add_init_script(script)
         self.page.goto(site + path + '?' + query + hash)
         self.page.wait_for_selector('html.ready')
         self.page.wait_for_timeout(120)
@@ -373,8 +374,8 @@ def apartment(browser):
         assert p.input_value('#start') == '3.00' and p.input_value('#end') == '3.01'
 
 
-def record(browser):
-    """Only the unchanged record is used, and a failed download explains itself."""
+def serve():
+    """The folder on a local address, for what a file:// page cannot show."""
     from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
     import functools, threading
 
@@ -383,6 +384,47 @@ def record(browser):
             pass
     server = ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=str(here)))
     threading.Thread(target=server.serve_forever, daemon=True).start()
+    return server
+
+
+def opening(browser):
+    """A page comes in one piece, however slow the line is."""
+    server = serve()
+    try:
+        for path, last in (('index.html', 'roles.js'), ('ifc.html', 'ifc-ui.js'), ('campus.html', 'campus-ui.js')):
+            context = browser.new_context(viewport={'width': 390, 'height': 844})
+            p, held = context.new_page(), []
+            p.route('**/' + last, lambda route: held.append(route))
+            p.goto('http://127.0.0.1:%d/%s?lang=en' % (server.server_port, path), wait_until='commit')
+            p.wait_for_function('getComputedStyle(document.body).opacity === "1"')
+            assert p.is_visible('h1') and p.is_visible('.lead') and p.is_visible('#language')
+            early = p.locator('main :is(button, select, input, svg)').evaluate_all('all => all.filter(n => getComputedStyle(n).visibility === "visible").map(n => n.id)')
+            assert not early, path + ': there before the scripts: ' + str(early)
+            held.pop().continue_()
+            p.wait_for_selector('#answer .big')
+            assert p.is_visible('#answer') and p.locator('main button:visible').count() > 5
+            context.close()
+    finally:
+        server.shutdown()
+    # The page has its layout before the record is there.
+    hold = '''{
+      const digest = crypto.subtle.digest.bind(crypto.subtle)
+      crypto.subtle.digest = (...a) => new Promise(done => { window.release = () => done(digest(...a)) })
+    }'''
+    places = '() => ["map", "who", "width", "start", "doors"].map(id => Math.round(document.getElementById(id).getBoundingClientRect().top + scrollY))'
+    for size in ((320, 640), (390, 844), (820, 1180), (1440, 900)):
+        for lang in ('ko', 'en', 'ja'):
+            with Visit(browser, size, 'lang=' + lang, path='ifc.html', script=hold) as v:
+                before = v.page.evaluate(places)
+                assert v.page.locator('#doors button').count() == 0 and v.page.locator('#who button:disabled').count() == 4
+                v.page.evaluate('release()')
+                v.page.wait_for_selector('#answer .primary')
+                assert v.page.evaluate(places) == before, '%s %s: the page jumps when the record arrives: %s %s' % (size[0], lang, before, v.page.evaluate(places))
+
+
+def record(browser):
+    """Only the unchanged record is used, and a failed download explains itself."""
+    server = serve()
     context = browser.new_context(viewport={'width': 1440, 'height': 900})
     try:
         p = context.new_page()
@@ -405,8 +447,9 @@ def record(browser):
         p.route('**/ifc-snapshot.js', lambda route: route.fulfill(body=text, content_type='text/javascript'))
         p.goto(address)
         p.wait_for_selector('#diagnostic:not([hidden])')
-        assert 'has been changed' in p.inner_text('#diagnostic') and 'no record' in p.inner_text('#answer')
-        assert p.locator('#doors button').count() == 0 and p.is_disabled('#play') and p.is_enabled('#refresh')
+        assert 'has been changed' in p.inner_text('#diagnostic')
+        assert 'no record' in p.inner_text('#answer') and 'has been changed' in p.inner_text('#answer')
+        assert p.is_hidden('#doors') and p.is_disabled('#play') and p.is_enabled('#refresh')
     finally:
         context.close()
         server.shutdown()
@@ -573,7 +616,7 @@ def layout(browser):
                             assert places() == before, name + ': the page jumps when a door is widened'
 
 
-parts = [sample, limits, drag, touch, hand, trace, files, link, roles, apartment, record, towers, together, layout]
+parts = [sample, limits, drag, touch, hand, trace, files, link, roles, apartment, record, towers, opening, together, layout]
 if __name__ == '__main__':
     chosen = [f for f in parts if not sys.argv[1:] or f.__name__ in sys.argv[1:]]
     failed = 0

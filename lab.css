@@ -52,15 +52,21 @@
 html {
   background: var(--bg);
 }
-/* Wait for language and theme, but never longer than a second. Opacity is not
-   inherited, so nothing inside stays hidden afterwards. */
-html:not(.ready) body {
+/* On a slow line the title comes first and the rest when it works: no button is
+   there before its script, and nothing jumps. A script that never comes hides
+   nothing for good. */
+html:not(.titled, .ready) body {
   opacity: 0;
   animation: reveal 0s 1s forwards;
+}
+html:not(.ready) main > :not(h1, .lead) {
+  visibility: hidden;
+  animation: reveal 0s 15s forwards;
 }
 @keyframes reveal {
   to {
     opacity: 1;
+    visibility: visible;
   }
 }
 body {
