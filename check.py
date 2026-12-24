@@ -193,8 +193,14 @@ def hand(browser):
         p.click('#undo')
         p.reload()
         p.wait_for_timeout(200)
-        assert 'own' in p.locator('#plan option').evaluate_all('o => o.map(x => x.value)')
-        p.select_option('#plan', 'own')
+        assert p.input_value('#plan') == 'own', 'a reload loses sight of the plan'
+        assert p.locator('#src option').all_inner_texts() == ['Office', 'Kitchen']
+        # Somebody who comes back to the plain address hears where the plan is.
+        p.goto(site + 'index.html?lang=en')
+        p.wait_for_selector('html.ready')
+        assert p.input_value('#plan') == 'clinic' and 'you drew before' in v.text('#note')
+        p.click('#note button')
+        assert p.input_value('#plan') == 'own' and not p.is_visible('#note')
         assert p.locator('#src option').all_inner_texts() == ['Office', 'Kitchen']
         # Starting over does not lose what was drawn before.
         p.click('#mine')

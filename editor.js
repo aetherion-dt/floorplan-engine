@@ -43,7 +43,7 @@ function startEditor(first='clinic',traveller='wheelchair'){
     use('pick')
     const url=new URL(location.href)
     url.hash=''
-    if(key==='own'||key===first) url.searchParams.delete('plan')
+    if(key===first) url.searchParams.delete('plan')
     else url.searchParams.set('plan',key)
     try{history.replaceState(null,'',url)}catch{}
   }
@@ -792,5 +792,9 @@ function startEditor(first='clinic',traveller='wheelchair'){
   if(hash.has('plan')){
     load('clinic')
     unpack(hash.get('plan')).then(next=>startMine(next,{from:+hash.get('from')||0,to:+hash.get('to')||0})).catch(problem)
-  }else load(exampleKeys.includes(asked)?asked:first)
+  }else{
+    load(asked==='own'||exampleKeys.includes(asked)?asked:first)
+    if(source!=='own'&&stored()?.plan.rooms.length) say(T('전에 그린 내 도면이 이 브라우저에 있습니다. ','The plan you drew before is kept in this browser. ','前に描いた図面がこのブラウザに残っています。'),
+      el('button',{type:'button',textContent:T('이어서 하기','Open it','続ける'),onclick:()=>load('own')}))
+  }
 }
