@@ -704,7 +704,13 @@ function startEditor(first='clinic',traveller='wheelchair'){
     open(e.dataTransfer.files[0])
   })
 
-  $('save').onclick=()=>download('floorplan.json',toFile(plan))
+  $('save').onclick=()=>{
+    download('floorplan.json',toFile(plan))
+    const address=$('save').dataset.wayfinding
+    if(address) say(T('저장했습니다. ','Saved. In ','保存しました。'),
+      el('a',{href:address,target:'_blank',rel:'noopener',textContent:'Wayfinding'}),
+      T('의 ‘내 도면 열기’로 이 파일을 열면 차례대로 따라가는 길 안내와 로봇 일정이 나옵니다.',', “Open my plan” turns this file into directions step by step and a timetable for robots.','の「自分の図面を開く」でこのファイルを開くと、順を追った道案内とロボットの予定が出ます。'))
+  }
   $('share').onclick=async()=>{
     const {flat,limits}=current(),url=new URL(location.pathname,location.href),hash=new URLSearchParams({from,to,who})
     if(who==='own') hash.set('limits',[limits.minWidthMm??'',limits.minTurnMm??'',limits.maxSlopePct??'',flat?1:''].join('_'))

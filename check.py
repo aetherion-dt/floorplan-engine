@@ -244,6 +244,16 @@ def files(browser):
         plan = json.loads(data)
         assert plan['schema'] == 'floorplan/1' and len(plan['rooms']) == 8 and len(plan['doors']) == 9
         assert plan['doors'][5]['widthMm'] == 900
+        # Without an address for Wayfinding nothing points there; with one the
+        # message names the button to press, in every language.
+        assert not p.is_visible('#note')
+        p.eval_on_selector('#save', "b => b.dataset.wayfinding = 'https://example.org/wayfinding/'")
+        for lang, button in (('ko', '내 도면 열기'), ('ja', '自分の図面を開く'), ('en', 'Open my plan')):
+            p.select_option('#language', lang)
+            with p.expect_download():
+                p.click('#save')
+            assert button in v.text('#note'), v.text('#note')
+            assert p.get_attribute('#note a', 'href') == 'https://example.org/wayfinding/'
         p.reload()
         p.wait_for_timeout(200)
         for content, expected in ((data, '9.6 m'), (b'{"a":1}', None)):
