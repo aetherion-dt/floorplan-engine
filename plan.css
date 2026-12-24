@@ -1,6 +1,6 @@
 /* The plan drawing and the page around it. */
-:root{--block:#9fb0c1;--hatch:#f3d3cd;--hatch-line:#dd9d92;--apart:#f7dcd6;--apart-line:#c9665a}
-:root[data-theme=dark]{--block:#5b7288;--hatch:#4a2b30;--hatch-line:#8d4a4c;--apart:#5a2b2d;--apart-line:#c46258}
+:root{--ask:#f6e7c8;--ask-line:#d9b36a;--block:#9fb0c1;--hatch:#f3d3cd;--hatch-line:#dd9d92;--apart:#f7dcd6;--apart-line:#c9665a}
+:root[data-theme=dark]{--ask:#43381f;--ask-line:#7d6430;--block:#5b7288;--hatch:#4a2b30;--hatch-line:#8d4a4c;--apart:#5a2b2d;--apart-line:#c46258}
 .square{display:inline-grid;place-items:center;width:40px;padding:0}
 .group{display:flex;gap:4px}
 #bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px;padding:10px 14px}
@@ -17,6 +17,7 @@
 .legend{grid-area:legend}
 .legend b{font-weight:500}
 .legend .shut{background:repeating-linear-gradient(45deg,var(--hatch-line) 0 2px,var(--hatch) 2px 6px)}
+.legend .open{background:repeating-linear-gradient(45deg,var(--ask-line) 0 2px,var(--ask) 2px 6px)}
 .board{padding:10px}
 .tools{flex-wrap:nowrap;margin-bottom:8px}
 #tools button{padding:0 14px;overflow-wrap:normal}
@@ -35,6 +36,8 @@
 .room.over{fill-opacity:.4}
 .under.shut{fill:var(--hatch)}
 .line.shut{fill:var(--hatch-line)}
+.under.open{fill:var(--ask)}
+.line.open{fill:var(--ask-line)}
 .under.apart{fill:var(--apart)}
 .line.apart{fill:var(--apart-line)}
 .block{fill:var(--block);stroke:none}
@@ -59,6 +62,7 @@ text.door:is(.bad,.unsure,.closed){fill:var(--card)}
 .clash{fill:var(--bad)}
 .name{fill:var(--ink);font-weight:650;paint-order:stroke;stroke:var(--room);stroke-linejoin:round}
 .name.stop{fill:var(--bad);stroke:var(--hatch)}
+.name.open{fill:var(--warm);stroke:var(--ask)}
 .pick{fill:none;stroke:var(--blue)}
 .halo{fill:color-mix(in srgb,var(--blue) 40%,transparent)}
 .handle{fill:var(--card);stroke:var(--blue)}
@@ -110,6 +114,7 @@ text.scale{fill:var(--mut)}
 #steps .open{background:color-mix(in srgb,var(--blue) 24%,var(--card))}
 #steps .open+.open{background:color-mix(in srgb,var(--blue) 12%,var(--card));border-left:2px solid var(--card)}
 #steps .none{color:var(--bad)}
+#steps .ask{background:var(--ask);color:var(--warm)}
 .strip input{display:block;width:100%;height:28px}
 #closures ul,#fixes{margin:0;padding:0;list-style:none}
 #closures li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}

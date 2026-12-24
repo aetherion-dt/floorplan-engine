@@ -99,9 +99,10 @@ function meet(plan,{item,kind},{flat,limits}){
   if(kind==='door'){
     const d=next.doors[plan.doors.indexOf(item)],{minWidthMm,maxSlopePct,requireStepFlag}=limits
     delete d.closed
-    if(d.step&&flat||typeof d.step!=='boolean'&&requireStepFlag) d.step=false
-    if(minWidthMm!==undefined&&!(d.widthMm>=minWidthMm)) d.widthMm=minWidthMm
-    if(maxSlopePct!==undefined&&!(d.slopePct<=maxSlopePct&&d.slopePct>=0)) d.slopePct=maxSlopePct
+    if(d.step&&flat) d.step=false
+    // What was never recorded stays open: a guess must not look like a reading.
+    if(d.widthMm<minWidthMm) d.widthMm=minWidthMm
+    if(d.slopePct>maxSlopePct) d.slopePct=maxSlopePct
   }
   return next
 }

@@ -1,6 +1,6 @@
 const test=require('node:test')
 const assert=require('node:assert/strict')
-const {sample,inspect,nearestWall,roomSpace,turnIn,analyze,secondWay,improvements,repairPlan,widthSteps,
+const {sample,inspect,nearestWall,roomSpace,turnIn,analyze,openQuestions,secondWay,improvements,repairPlan,widthSteps,
   directions,robotLimits,robotRoutes,roomLabelPoint,widthToMm}=require('./engine')
 const {clinic}=require('./plans')
 
@@ -374,6 +374,25 @@ test('the nearest shared wall, away from its ends',()=>{
     const {x,y}=nearestWall(rooms,{x:p[0],y:p[1]})
     assert.deepEqual(inspect({rooms,doors:[{x,y}]}),[],'always a place where a door can be')
   }
+})
+
+test('a door that nobody measured is a question, not a wall',()=>{
+  const room=(name,x)=>({name,x,y:0,w:4000,h:4000}),door=(x,widthMm)=>({x,y:2000,...(widthMm&&{widthMm}),step:false,slopePct:0})
+  const plan=(...widths)=>({mmPerUnit:1,rooms:['A','B','C'].map((n,i)=>room(n,i*4000)),doors:widths.map((w,i)=>door((i+1)*4000,w)),obstacles:[]})
+  const ask=p=>{
+    const {path,doors,rooms}=openQuestions(p,'A','C',true,{minWidthMm:900,maxSlopePct:8})
+    return [path?.length??null,doors.map(d=>p.doors.indexOf(d)),rooms.map(r=>r.name)]
+  }
+  assert.deepEqual(ask(plan(undefined,undefined)),[2,[0,1],['B','C']])
+  assert.deepEqual(ask(plan(900,undefined)),[2,[1],['C']])
+  assert.deepEqual(ask(plan(undefined,800)),[null,[],['B']],'a known narrow door still stops')
+  assert.deepEqual(ask(plan(900,900)),[null,[],[]])
+  const slope=plan(900,900)
+  delete slope.doors[1].slopePct
+  assert.deepEqual(ask(slope),[2,[1],['C']])
+  const step=plan(900,undefined)
+  step.doors[1].step=true
+  assert.deepEqual(ask(step),[null,[],[]],'a step stops whatever the width is')
 })
 
 test('labels stay inside rooms of any outline',()=>{

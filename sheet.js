@@ -63,15 +63,15 @@ function sheet(svg){
     const good=r=>Number.isFinite(r.x+r.y+r.w+r.h)&&r.w>0&&r.h>0
     const at=r=>({x:r.x,y:r.y,width:r.w,height:r.h})
     const inFault=new Set(faults.flatMap(f=>[f.room,f.code==='overlap'||f.code==='twin'?f.other:undefined]).filter(i=>i!==undefined))
-    const shut=r=>result?.blocked.includes(r),apart=r=>result?.isolated.includes(r)
+    const open=r=>result?.open?.includes(r),shut=r=>result?.blocked.includes(r)&&!open(r),apart=r=>result?.isolated.includes(r)
     const hatch=id=>node('pattern',{id:'hatch-'+id,width:9*u,height:9*u,patternUnits:'userSpaceOnUse',patternTransform:'rotate(45)'},
       node('rect',{width:9*u,height:9*u,class:'under '+id}),node('rect',{width:2.5*u,height:9*u,class:'line '+id}))
-    out.push(node('defs',{},hatch('shut'),hatch('apart')))
+    out.push(node('defs',{},hatch('shut'),hatch('apart'),hatch('open')))
     if(picture) out.push(node('image',{href:picture.href,x:0,y:0,width:picture.w*picture.k,height:picture.h*picture.k,preserveAspectRatio:'none',class:'picture'}))
     plan.rooms.forEach((r,i)=>{
       if(!good(r)) return
-      const state=inFault.has(i)?'fault':apart(r)?'apart':shut(r)?'shut':r===to?'goal':r===from?'start':''
-      out.push(node('rect',{...at(r),class:'room '+state+(picture?' over':''),style:state==='shut'||state==='apart'?'fill:url(#hatch-'+state+')':null}))
+      const state=inFault.has(i)?'fault':apart(r)?'apart':shut(r)?'shut':open(r)?'open':r===to?'goal':r===from?'start':''
+      out.push(node('rect',{...at(r),class:'room '+state+(picture?' over':''),style:['shut','apart','open'].includes(state)?'fill:url(#hatch-'+state+')':null}))
     })
     for(const b of plan.obstacles) if(good(b)) out.push(node('rect',{...at(b),rx:3*u,class:'block'}))
     for(const r of plan.rooms) if(good(r)) out.push(node('rect',{...at(r),class:'wall','stroke-width':3.5*u}))
@@ -94,7 +94,7 @@ function sheet(svg){
     if(from&&good(from)) out.push(node('circle',{cx:middle(from).x,cy:middle(from).y,r:7*u,class:'origin','stroke-width':4*u}))
     if(to&&to!==from&&good(to)){
       const {x,y}=middle(to)
-      out.push(node('path',{class:'pin'+(result?.path?'':' lost'),'stroke-width':1.5,transform:'translate('+x+' '+y+') scale('+u+')',
+      out.push(node('path',{class:'pin'+(result?.path||open(to)?'':' lost'),'stroke-width':1.5,transform:'translate('+x+' '+y+') scale('+u+')',
         d:'M0 3C-8-7-10-11-10-15a10 10 0 0 1 20 0C10-11 8-7 0 3z'}),node('circle',{cx:x,cy:y-15*u,r:3.6*u,class:'eye'}))
     }
     const chosen=pick?.kind==='room'?plan.rooms[pick.i]:pick?.kind==='block'?plan.obstacles[pick.i]:null
@@ -121,8 +121,8 @@ function sheet(svg){
       if(!good(r)) continue
       const stop=shut(r)||apart(r),room=r.w/u-14
       if(room<16||r.h/u<20) continue
-      const full=roomName(r.name),cross=clip((stop?'✕ ':'')+full,room,text)
-      let label=stop&&cross.endsWith('…')?clip(full,room,text):cross,second
+      const full=roomName(r.name),cross=clip((stop?'✕ ':open(r)?'? ':'')+full,room,text)
+      let label=(stop||open(r))&&cross.endsWith('…')?clip(full,room,text):cross,second
       // "Treatment 2" on two lines rather than "Treatmen…".
       const space=full.lastIndexOf(' ')
       if(label.endsWith('…')&&space>0&&r.h/u>80) label=clip(full.slice(0,space),room,text),second=clip(full.slice(space+1),room,text)
@@ -131,7 +131,7 @@ function sheet(svg){
       const low=!plain&&plan.doors.some(d=>Math.abs(d.y-r.y)<4*u&&d.x>r.x-6*u&&d.x<r.x+(long+22)*u)&&r.h/u>44
       const under=r===to&&r!==from&&middle(r).y-r.y<64*u&&middle(r).x-r.x<(long+20)*u&&r.h/u>64
       const line=(words,n)=>node('text',{x:r.x+8*u,y:(under?r.y+r.h-(second&&!n?10+text*1.2:10)*u:r.y+((phone?20:23)+(low?9:0)+n*text*1.2)*u),'font-size':text*u,
-        class:'name'+(stop?' stop':''),'stroke-width':(stop||under?4:0)*u},words)
+        class:'name'+(stop?' stop':open(r)?' open':''),'stroke-width':(stop||open(r)||under?4:0)*u},words)
       out.push(line(label,0),second&&line(second,1))
     }
     for(const h of handles(plan,pick)) out.push(node('circle',{cx:h.x,cy:h.y,r:7*u,class:'handle','stroke-width':2.5*u}))

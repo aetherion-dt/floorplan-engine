@@ -388,6 +388,16 @@ function analyze(plan,start,end,flat,{minWidthMm,maxSlopePct,minTurnMm,requireSt
     blocked:rooms.filter(r=>all.has(r.name)&&!ways.has(r.name))}
 }
 
+// Doors that stop this traveller only because something was never recorded, and
+// what would be open if they turned out to be good enough: unknown is not "no".
+const unrecorded=result=>new Set([...result.causes].filter(([,why])=>why.every(c=>c.kind.startsWith('unknown'))).map(([d])=>d))
+function openQuestions(plan,start,end,flat,limits,result=analyze(plan,start,end,flat,limits)){
+  const exempt=unrecorded(result)
+  if(!exempt.size) return {path:null,doors:[],rooms:[]}
+  const hope=analyze(plan,start,end,flat,{...limits,exempt}),path=result.path?null:hope.path??null
+  return {path,doors:(path??[]).map(({d})=>d).filter(d=>exempt.has(d)),rooms:result.blocked.filter(r=>!hope.blocked.includes(r))}
+}
+
 const doorKey=d=>d.x+','+d.y
 const without=(plan,keys)=>({...plan,doors:plan.doors.filter(d=>!keys.has(doorKey(d)))})
 // Another way that shares no door with the first. Duplicate records of a used
@@ -543,5 +553,5 @@ function roomLabelPoint(ring){
   if(!best) throw new PlanError('No representable interior label point')
   return best
 }
-if(typeof module!=='undefined') module.exports={PlanError,sample,inspect,nearestWall,roomSpace,turnIn,analyze,secondWay,
+if(typeof module!=='undefined') module.exports={PlanError,sample,inspect,nearestWall,roomSpace,turnIn,analyze,unrecorded,openQuestions,secondWay,
   improvements,repairPlan,widthSteps,directions,robotLimits,robotRoutes,roomLabelPoint,widthToMm}

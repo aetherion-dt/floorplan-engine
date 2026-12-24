@@ -181,6 +181,15 @@ def hand(browser):
         p.click('[data-tool=door]')
         p.mouse.click(*v.spot(6, 3))
         assert p.locator('#map circle.door').count() == 1
+        # Nobody has measured the door yet: that is a question, not a wall.
+        assert 'Measure first' in v.text('#answer') and 'No way' not in v.text('.trip')
+        assert v.text('#who [aria-pressed=true]').split('\n')[1:3] == ['1+ / 2', 'unsure'], v.text('#who [aria-pressed=true]')
+        assert p.locator('#map .room.open').count() == 1 and p.locator('#map .room.shut').count() == 0
+        for button in ('#fixes button', '#answer .primary'):
+            p.locator('#tools button').first.click()
+            p.click(button)
+            assert p.evaluate("document.activeElement === document.querySelector('#item .unit input')")
+            assert p.locator('#item .unit input').first.input_value() == '', 'a width that nobody measured'
         p.locator('#item input').first.fill('0.85')
         p.keyboard.press('Enter')
         assert '0.85 m' in v.text('#answer') and 'No way through' in v.text('#answer')

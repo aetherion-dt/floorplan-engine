@@ -59,7 +59,8 @@ test('trying each step of the work opens every room, for every traveller',()=>{
   const unknown=clinic()
   delete unknown.doors[5].widthMm
   const {flat,limits}=travellers.wheelchair
-  assert.equal(meet(unknown,{kind:'door',item:unknown.doors[5]},{flat,limits}).doors[5].widthMm,900)
+  // Nobody measured this door, so no repair writes a width into it.
+  assert.equal(meet(unknown,{kind:'door',item:unknown.doors[5]},{flat,limits}).doors[5].widthMm,undefined)
 })
 
 test('a wall moves with both of its rooms and its doors',()=>{
