@@ -374,10 +374,11 @@ def apartment(browser):
         assert p.input_value('#start') == '3.00' and p.input_value('#end') == '3.01'
 
 
-# The headline of the answer on one line, and its text right below it.
+# The headline of the answer on one line, and its text right below it, level
+# with the button if there is one.
 STACKED = '''() => {
   const [a, b] = [...document.querySelectorAll('#answer p')].map(n => n.getBoundingClientRect())
-  return a.height < 34 && b.left === a.left && b.top >= a.bottom - 1 && b.top <= a.bottom + 8
+  return a.height < 34 && b.left === a.left && b.top >= a.bottom - 1 && b.top <= a.bottom + 12
 }'''
 
 
@@ -531,12 +532,14 @@ def together(browser):
     for path, control, result in (('index.html', '#item input:visible, #who button, #slide, #turn, #flat', ['#answer', '#map']),
                                   ('campus.html', '#closures button', ['#status', '#towers', '#floor']),
                                   ('ifc.html', '#who button', ['#answer', '#map'])):
-        for size in ((390, 844), (820, 1180), (1440, 900)):
+        for size in ((390, 844), (820, 1180), (1440, 900), (844, 390), (800, 360)):
             with Visit(browser, size, path=path, touch=size[0] < 1000) as v:
                 p = v.page
                 p.wait_for_selector(result[0])
                 for node in p.locator(control).all():
-                    # Scroll no further than a visitor has to.
+                    # Scroll no further than a visitor has to: held sideways, to the drawing first.
+                    if size[1] < 500:
+                        p.locator('.board').evaluate('n => scrollBy(0, n.parentNode.getBoundingClientRect().top - (parseFloat(n.style.getPropertyValue("--off")) || 0))')
                     node.evaluate('n => n.scrollIntoView({block: "nearest"})')
                     node.click()
                     name = (path, size, node.get_attribute('id') or node.inner_text())

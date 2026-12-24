@@ -169,10 +169,10 @@ function startEditor(first='clinic',traveller='wheelchair'){
   }
   const quiet=node=>document.activeElement===node
   // In one column the answer belongs to the drawing. Both stay in sight, only
-  // the tools above them scroll away. Not on a phone held sideways, where that
-  // would leave no room for anything else.
+  // the tools above them scroll away. Not on a screen that is low and too narrow
+  // for two columns, where that would leave no room for anything else.
   function seat(){
-    const box=$('answer'),over=innerWidth<=1000&&innerHeight>=500
+    const box=$('answer'),over=innerWidth<=1000&&(innerHeight>=500||innerWidth>=780)
     if(over!==(box.nextElementSibling===map)) over?map.before(box):document.querySelector('.ends').after(box)
     map.parentNode.style.setProperty('--off',6-(over?box:map).offsetTop+'px')
   }
