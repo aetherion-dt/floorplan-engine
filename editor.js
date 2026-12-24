@@ -168,6 +168,14 @@ function startEditor(first='clinic',traveller='wheelchair'){
     }
   }
   const quiet=node=>document.activeElement===node
+  // In one column the answer belongs to the drawing. Both stay in sight, only
+  // the tools above them scroll away. Not on a phone held sideways, where that
+  // would leave no room for anything else.
+  function seat(){
+    const box=$('answer'),over=innerWidth<=1000&&innerHeight>=500
+    if(over!==(box.nextElementSibling===map)) over?map.before(box):document.querySelector('.ends').after(box)
+    map.parentNode.style.setProperty('--off',6-(over?box:map).offsetTop+'px')
+  }
   // Metres with two decimals, or as many as the value has.
   const shownAs=(value,by)=>by===1?String(value):Number.isInteger(Math.round(value*1e4)/100)?value.toFixed(2):String(value)
   function showLimits(){
@@ -216,15 +224,16 @@ function startEditor(first='clinic',traveller='wheelchair'){
   }
   function showAnswer(){
     const box=$('answer'),big=(text,bad,small)=>el('p',{className:'big'+(bad?' bad-text':'')},el('span',{textContent:text}),small&&el('small',{textContent:small}))
-    if(!plan.rooms.length) return box.replaceChildren(big(T('방을 그려 주세요','Draw a room first','まず部屋を描いてください')))
+    const show=(...parts)=>box.replaceChildren(...(plan.rooms.length?[el('p',{className:'asked',textContent:roomName(nameAt(from))+' → '+roomName(nameAt(to))+' · '+travellerName(who)})]:[]),...parts)
+    if(!plan.rooms.length) return show(big(T('방을 그려 주세요','Draw a room first','まず部屋を描いてください')))
     if(!result){
       const stop=faults.find(f=>f.stops)
-      return box.replaceChildren(big(T('도면부터 고쳐야 합니다','Fix the drawing first','先に図面を直してください'),true),el('p',{textContent:faultText(plan,stop).text}))
+      return show(big(T('도면부터 고쳐야 합니다','Fix the drawing first','先に図面を直してください'),true),el('p',{textContent:faultText(plan,stop).text}))
     }
     const chain=result.path&&[nameAt(from),...result.path.map(p=>p.to)].map(roomName).join(' → ')
     if(result.path){
       const more=result.length-result.shortest
-      box.replaceChildren(...(from===to?[big('0 m'),el('p',{textContent:T('출발과 도착이 같은 방입니다.','Start and destination are the same room.','出発と到着が同じ部屋です。')})]:
+      show(...(from===to?[big('0 m'),el('p',{textContent:T('출발과 도착이 같은 방입니다.','Start and destination are the same room.','出発と到着が同じ部屋です。')})]:
         [big(metres(result.length),false,doorCount(result.path.length)),el('p',{textContent:chain}),
           more>50&&el('p',{className:'warm-text',textContent:T('가장 짧은 길보다 '+metres(more)+' 돌아갑니다.',metres(more)+' longer than the shortest way.','最短の経路より '+metres(more)+' 遠回りです。')})].filter(Boolean)))
       return
@@ -233,7 +242,7 @@ function startEditor(first='clinic',traveller='wheelchair'){
     const items=apart?[]:(result.repairs().get(nameAt(to))?.fixes??[]).map(item=>({item,kind:kindOf(plan,item)}))
     const fault=apart&&faults.length?faultText(plan,faults[0]):null,mended=fault?.fix&&repair(plan,faults[0])
     const why=fault?[fault.text]:apart?[T(quote(nameAt(to))+'까지 이어지는 문이 없습니다.','No door leads to '+quote(nameAt(to))+' from here.',quote(nameAt(to))+'へつながるドアがありません。')]:items.length?[itemText(plan,result,current().limits,items[0])+(items.length>1?T(' 외 '+(items.length-1)+'곳',' and '+(items.length-1)+' more','、ほか'+(items.length-1)+'か所'):'')]:[]
-    box.replaceChildren(big(T('갈 수 없습니다','No way through','通れません'),true),...why.map(text=>el('p',{textContent:text})),
+    show(big(T('갈 수 없습니다','No way through','通れません'),true),...why.map(text=>el('p',{textContent:text})),
       ...(mended?[el('button',{type:'button',className:'primary',textContent:fault.fix,onclick:()=>{change(mended);$('swap').focus({preventScroll:true})}})]:[]),
       ...(items.length?[el('button',{type:'button',className:'primary',textContent:tryText(items),onclick:()=>{applyAll(items);$('swap').focus({preventScroll:true})}})]:[]))
   }
@@ -746,17 +755,20 @@ function startEditor(first='clinic',traveller='wheelchair'){
     who='own'
     refresh()
   }
-  onLang(()=>{shown='';say();refresh()})
+  onLang(()=>{shown='';say();refresh();seat()})
   let wide=0
   new ResizeObserver(()=>requestAnimationFrame(()=>{
-    // Text keeps its size, so the drawing is made again for a new width.
+    // Text keeps its size, so the drawing is made again for a new width. The
+    // height does not count: the bars of a phone browser come and go.
     if(map.clientWidth!==wide){
       wide=map.clientWidth
+      seat()
       if(!board.zoomed()) board.fit(plan,picture)
       showMap()
     }
   })).observe(map)
 
+  seat()
   const asked=new URLSearchParams(location.search).get('plan'),hash=new URLSearchParams(location.hash.slice(1))
   if(hash.has('plan')){
     load('clinic')

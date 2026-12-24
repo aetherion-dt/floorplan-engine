@@ -59,7 +59,7 @@ ENGINE=webkit python3 check.py
 - Every example fault is found under its own name, and its repair clears it.
 - The apartment: the stored widths, rooms and door positions against the full extract of the model, and 56 ways at six widths against a separate walk through it.
 - The 100 floors: the grid, shafts and bridges, and for every closure the sum over all floors against the ranking.
-- `check.py` uses the three pages like a visitor in Chromium and WebKit: dragging, touch (Chromium only), keyboard, tracing, saving, links, roles, closures, room search, a failed download and an altered record. No sideways scrolling, no text cut off and nothing jumping at 320, 390, 820 and 1440 pixels and on a phone held sideways, in three languages, light and dark. At 390 pixels a control and what it changes are on the screen together.
+- `check.py` uses the three pages like a visitor in Chromium and WebKit: dragging, touch (Chromium only), keyboard, tracing, saving, links, roles, closures, room search, a failed download and an altered record. No sideways scrolling, no text cut off and nothing jumping at 320, 360, 390, 820 and 1440 pixels and on a phone held sideways, in three languages, light and dark. A phone opens on the answer and its drawing, and on every page a control and what it changes are on the screen together.
 
 ## Limits
 

@@ -129,7 +129,7 @@ function sheet(svg){
       const long=pen.measureText(label).width
       // One line lower where the badge of a door in the wall above would cover it.
       const low=!plain&&plan.doors.some(d=>Math.abs(d.y-r.y)<4*u&&d.x>r.x-6*u&&d.x<r.x+(long+22)*u)&&r.h/u>44
-      const under=r===to&&r!==from&&middle(r).y-r.y<64*u&&middle(r).x-r.x<(long+20)*u&&r.h/u>90
+      const under=r===to&&r!==from&&middle(r).y-r.y<64*u&&middle(r).x-r.x<(long+20)*u&&r.h/u>64
       const line=(words,n)=>node('text',{x:r.x+8*u,y:(under?r.y+r.h-(second&&!n?10+text*1.2:10)*u:r.y+((phone?20:23)+(low?9:0)+n*text*1.2)*u),'font-size':text*u,
         class:'name'+(stop?' stop':''),'stroke-width':(stop||under?4:0)*u},words)
       out.push(line(label,0),second&&line(second,1))

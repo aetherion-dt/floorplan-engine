@@ -472,23 +472,54 @@ def towers(browser):
 
 
 def together(browser):
-    """On a phone the control and what it changes are on the screen at once."""
-    for path, control, result in (('campus.html', '#closures button', ['#status', '#towers', '#floor']),
+    """The control and what it changes are on the screen at once, also on a phone."""
+    on_top = 'n => {const r = n.getBoundingClientRect(), e = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return n.contains(e)}'
+    def seen(node, height, name):
+        box = node.bounding_box()
+        assert box['y'] > -2 and box['y'] + box['height'] <= height + 2, (name, box)
+    for path, control, result in (('index.html', '#item input:visible, #who button, #slide, #turn, #flat', ['#answer', '#map']),
+                                  ('campus.html', '#closures button', ['#status', '#towers', '#floor']),
                                   ('ifc.html', '#who button', ['#answer', '#map'])):
         for size in ((390, 844), (820, 1180), (1440, 900)):
             with Visit(browser, size, path=path, touch=size[0] < 1000) as v:
                 p = v.page
-                p.wait_for_selector(result[0] + ' > *')
-                for button in p.locator(control).all():
-                    button.scroll_into_view_if_needed()
-                    button.click()
-                    for selector in result + [None]:
-                        node = p.locator(selector) if selector else button
-                        box = node.bounding_box()
-                        assert box['y'] > -2 and box['y'] + box['height'] <= size[1] + 2, (path, size, selector, button.inner_text(), box)
-                        if selector is None:
-                            top = p.evaluate('([x, y]) => document.elementFromPoint(x, y)?.closest("button")?.value', [box['x'] + 20, box['y'] + box['height'] / 2])
-                            assert top == button.get_attribute('value'), (path, size, 'covered', button.inner_text())
+                p.wait_for_selector(result[0])
+                for node in p.locator(control).all():
+                    # Scroll no further than a visitor has to.
+                    node.evaluate('n => n.scrollIntoView({block: "nearest"})')
+                    node.click()
+                    name = (path, size, node.get_attribute('id') or node.inner_text())
+                    seen(node, size[1], name)
+                    assert node.evaluate(on_top), name + ('is covered',)
+                    for selector in result:
+                        seen(p.locator(selector), size[1], name + (selector,))
+        # A phone opens on the answer and its drawing.
+        for lang in ('ko', 'en', 'ja'):
+            with Visit(browser, (390, 844), 'lang=' + lang, path=path, touch=True) as v:
+                v.page.wait_for_selector('#answer .big')
+                for selector in ('#answer', '#towers' if path == 'campus.html' else '#map'):
+                    seen(v.page.locator(selector), 844, (path, lang, 'on opening', selector))
+
+
+LEAVES = '''() => {
+  const found = []
+  for (const card of document.querySelectorAll('.card, .choices, #who')) {
+    const c = card.getBoundingClientRect()
+    for (const n of card.querySelectorAll('*:not(svg *)')) {
+      const r = n.getBoundingClientRect()
+      if (c.width && n.checkVisibility() && getComputedStyle(n).position !== 'absolute' && (r.right > c.right || r.left < c.left)) found.push(n.id || n.textContent.trim())
+    }
+  }
+  for (const button of document.querySelectorAll('main button, nav a')) {
+    const texts = document.createTreeWalker(button, NodeFilter.SHOW_TEXT), range = document.createRange()
+    while (texts.nextNode()) for (const word of texts.currentNode.data.matchAll(/[A-Za-z]{2,}/g)) {
+      range.setStart(texts.currentNode, word.index)
+      range.setEnd(texts.currentNode, word.index + word[0].length)
+      if (range.getClientRects().length > 1) found.push(word[0])
+    }
+  }
+  return found
+}'''
 
 
 def layout(browser):
@@ -497,12 +528,12 @@ def layout(browser):
              ('ifc.html', ['who', 'width', 'start', 'doors'], '#who button'),
              ('campus.html', ['closures', 'from', 'flat'], '#closures button'))
     for path, fixed, choice in pages:
-        for size in ((320, 640), (390, 844), (844, 390), (820, 1180), (1440, 900)):
+        for size in ((320, 640), (360, 740), (390, 844), (844, 390), (820, 1180), (1440, 900)):
             for lang in ('ko', 'en', 'ja'):
                 for scheme in ('light', 'dark'):
                     with Visit(browser, size, 'lang=' + lang, touch=size[0] < 1000, color_scheme=scheme, path=path) as v:
                         p = v.page
-                        p.wait_for_selector('#answer > *')
+                        p.wait_for_selector('#answer .big')
                         name = '%s %s %s %s' % (path, size[0], lang, scheme)
                         assert p.evaluate('document.documentElement.scrollWidth <= innerWidth'), name + ': wider than the screen'
                         assert p.get_attribute('html', 'lang') == lang and p.get_attribute('html', 'data-theme') == scheme
@@ -516,6 +547,8 @@ def layout(browser):
                         cut = p.locator('main :is(button, .big, p, h2, #who span, #closures span, #doors span)').evaluate_all(
                             'all => all.filter(n => n.offsetParent && n.scrollWidth > n.clientWidth + 1 && getComputedStyle(n).display !== "inline").map(n => n.textContent)')
                         assert not cut, name + ': text is cut: ' + str(cut)
+                        out = p.evaluate(LEAVES)
+                        assert not out, name + ': leaves its card or breaks a word: ' + str(out)
                         # Room names keep off the door numbers.
                         if path == 'ifc.html':
                             hidden = '''() => {
