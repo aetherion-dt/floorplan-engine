@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Floorplan Engine · Campus routes</title>
+<style>
+*{box-sizing:border-box}body{max-width:1160px;margin:auto;padding:3vw;background:#f2f7f6;color:#153d37;font:16px/1.45 system-ui}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+header,small{font:bold 12px monospace;letter-spacing:1px}
+a{color:#126552}h1{letter-spacing:-.045em;margin:18px 0 2px;font-size:clamp(30px,4vw,48px)}
+p{margin:6px 0 16px}main{display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px;align-items:start}
+section,article{background:white;border-radius:20px;padding:20px;box-shadow:0 6px 20px #13453509;min-width:0}
+button,input,select{font:inherit;color:inherit;background:white;border:1px solid #a7c3bd;border-radius:10px;padding:9px;min-height:46px;max-width:100%}
+button,select{cursor:pointer}input,select{width:100%}button:hover,:focus-visible{outline:3px solid #23967a}
+#to{background:#126552;color:white}
+#matches button{width:100%;margin:3px 0;text-align:left}
+#matches{max-height: min(42dvh,360px);overflow:auto}label{display:block;margin-top:12px}
+input[type=checkbox]{width:21px;min-height:21px;vertical-align:middle;accent-color:#126552}
+#plan{background:#103833;color:white;padding:16px;border-radius:14px}
+svg{display:block;width:100%;margin:12px 0}#plan select{width:auto;background:#20544b}
+#status{margin:14px 0;background:#dbf7eb;padding:12px;border-radius:12px;font-weight:600}
+#status.warn{background:#ffe2d8}
+ol{padding-left:26px}li{padding:6px 0;border-bottom:1px solid #e0ebe7}
+footer{margin:20px 0;font-size:14px}
+section{grid-row:1/3}
+article{padding:12px}
+#status{margin:8px 0 0}
+#options{display:grid;gap:12px}
+#options button{text-align:left;font-weight:650;min-height:50px}
+#options button:after{content:'⌕';float:right;font-size:20px}
+#options label{margin:0}
+#check{display:flex;align-items:center;gap:6px;min-height:48px}
+details{background:white;border-radius:14px;padding:0 16px}
+summary{padding:14px 0;cursor:pointer;font-weight:600}
+dialog{color:inherit;padding:16px;border:none;border-radius:16px;width:min(430px,94vw);max-height:90dvh}
+dialog::backdrop{background:#062c28a6}
+dialog button{min-height:48px}
+#query{margin:8px 0}
+:focus-visible{outline:3px solid #268b79;outline-offset:2px}
+#plan :focus-visible{outline-color:#ffda83}
+@media(max-width:900px){
+main{grid-template-columns:245px minmax(0,1fr);gap:10px}
+section,article{padding:12px}
+#plan{padding:10px;font-size:13px}
+}
+@media(max-width:740px){
+main{grid-template-columns:1fr}
+article{grid-row:1}
+section{grid-row:2}
+#options{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:center}
+#options button{padding:8px;font-size:15px}
+#options button:after{display:none}
+#options small{grid-column:1/-1}
+#blocks{font-size:14px}
+#closure{font-size:16px;margin-top:4px}
+h1{font-size:26px;margin:10px 0 0}
+p{font-size:14px;margin:2px 0 10px}
+dialog{margin:8px auto}
+}
+@media(max-height:680px){
+body{padding:8px}
+h1{font-size:21px;margin:4px 0}
+p{font-size:12px;margin:2px 0 6px}
+section,article,#plan,#status{padding:8px}
+svg{margin:4px 0}
+#options{gap:5px;font-size:14px}
+#status{font-size:14px}
+#options button{font-size:14px}
+}
+#ranking button{flex:1 1 190px;white-space:pre-line;text-align:left}#basis{margin-top:0}
+</style>
+<header>AETHERION / CAMPUS <a href="index.html">Small plan</a></header>
+<h1 id="title">Find a route</h1>
+<p>Synthetic · 3 towers · 100 floors · 1,800 zones · 600 meeting rooms</p>
+<dialog id="picker" aria-labelledby="pickTitle">
+<div class="row"><strong id="pickTitle">Select a zone</strong><button id="cancel">Cancel</button></div>
+<label>Search by tower, floor or room<input type="search" id="query" placeholder="C48, C48-M1 or Meeting 2" autocomplete="off" autofocus enterkeyhint="search"></label>
+<div id="count" role="status"></div><div id="matches"></div>
+</dialog>
+<main><section id="options">
+<small>SEARCH ROUTE ENDPOINTS</small>
+<button id="from" aria-haspopup="dialog"></button><button id="to" aria-haspopup="dialog"></button>
+<label id="check"><input id="flat" type="checkbox" checked> Step-free only</label>
+<label id="blocks">Simulated closure
+<select id="closure"><option value="">All open</option><option>West lift</option><option>East lift</option><option>Both lifts</option><option>Bridge</option></select></label>
+</section><article>
+<div id="plan">
+<div class="row"><small>FLOOR PLAN</small><select aria-label="View route floor" id="level"></select></div>
+<div id="map"></div>
+Mint · route &nbsp; Gold · endpoint &nbsp; × closed
+</div>
+<div role="status" id="status"></div>
+<div id="recovery" role="status" hidden style="font-size:14px"></div>
+</article><details id="directions"><summary>Floor-by-floor directions</summary><ol id="steps"></ol></details></main>
+<details id="impact" style="margin-top:12px">
+<summary id="priority">Closure priorities</summary>
+<p id="basis"></p>
+<div id="ranking" class="row"></div>
+<p>Compared separately with all links open. Ranked by destinations lost, then longer routes, then total extra edges. Select a scenario to preview the route above. No traffic or incident likelihood data.</p>
+</details>
+<footer>Local simulation · No live controls or authorization · 1,800 m² per floor · Fewest graph edges, not travel time. Bridges connect towers on level 01. Lift closures apply across all towers.</footer>
+<script src="campus.js"></script><script src="campus-ui.js"></script></html>
