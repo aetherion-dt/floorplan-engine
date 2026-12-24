@@ -8,10 +8,10 @@ The reader expects the pinned export's field layout and millimetres. It retains 
 
 The optional refresh reads the pinned public file and verifies its SHA-256 before extraction. The UTC timestamp records retrieval only. The browser checks the serialized seven-door extract against a pinned SHA-256 digest both at startup and after parsing a download. If refresh fails, only a previously verified record remains active. Without one, comparison and replay stay disabled. Use a browser with Web Crypto on a local file or secure origin. This detects record drift, but cannot authenticate a modified application or confirm physical dimensions.
 
-Run from this directory with the existing browser test dependency available.
+Run from this directory with `playwright-core` and Chrome installed.
 
 ```sh
-NODE_PATH="$PWD/.qa/node_modules" node ifc-test.js
+node ifc-test.js
 ```
 
 Set `PUBLIC_IFC=1` for the additional public download check. Default tests simulate connection failure locally.
@@ -45,3 +45,27 @@ From 3.06 with 930 mm required and ±5 mm per jamb, six uncertain routes share #
 ## BLE room transition review
 
 Open Check BLE room transitions in the IFC replay. Select a time interval to load the estimated room pair into the existing door inspector. Five synthetic estimates cover 21 seconds. The width filter checks every modeled door between estimates. A room skipped by two consecutive estimates may reflect sparse sampling. A return to the original room within four seconds is a synthetic review rule. Neither signal establishes a positioning fault. No radio device, signal-strength data or actual movement history is used.
+
+## Full IFC graph
+
+The [extracted JSON](ifc-graph.json) covers all 100 IfcSpace records in the pinned export. STEP IDs distinguish duplicate room codes. Of 205 doors, 21 have boundaries for two distinct spaces. The remaining 184 stay in `unresolved` and create no links. Only 26 spaces touch a confirmed link. Missing relationships do not establish physical isolation. Widths are nominal IfcDoor OverallWidth values in mm.
+
+Reproduce with the pinned file referenced by `source.url` in the JSON. The CLI verifies its checksum before parsing. This reader targets that export only.
+
+```sh
+node ifc-record.js model.ifc > reproduced.json
+cmp reproduced.json ifc-graph.json
+node ifc-test.js model.ifc
+```
+
+## Geometry candidates
+
+Run `python3 ifc-infer.py model.ifc` and `node ifc-infer-test.js` in the project directory. The [augmented graph](ifc-augmented.json) keeps 21 boundary-confirmed doors in `edges`, adds 50 candidates in `inferred` and leaves 134 in `unresolved`. The [audit](ifc-evidence.json) records each door by STEP ID. The original graph and the replay do not use these estimates.
+
+For this pinned export only, the script transforms 94 footprint polylines and six swept profiles into their parent placement frames. At each eligible door it probes both sides perpendicular to the local x axis. The audit lists offsets in mm. The two hit arrays use negative and positive normal offsets respectively. At each side both center samples at 150 and 250 mm and at least two lateral samples must agree on one space. Conflicting samples or inconsistent known boundaries exclude a candidate.
+
+Against existing links the same probes reproduced 19 pairs and abstained on two. This is an internal consistency check using the same model, not independent validation. Probes do not verify wall openings, obstructions or usable passage. Unsupported frames, height offsets and missing widths can prevent inference.
+
+## Storey verification
+
+Run `python3 ifc-infer.py model.ifc --test && node ifc-infer-test.js`. A proposed pair requires a single common IfcBuildingStorey from door containment and space aggregation. All three parent frames must match that storey's placement. Door-to-room local elevation differences above 150 mm are rejected as a model-specific screening rule. The audit records these checks in door, first room, second room order. Unknown or conflicting assignments cannot create an inferred link. This check does not model vertical circulation.
