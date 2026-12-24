@@ -1,0 +1,19 @@
+.history{background:white;padding:20px;border-radius:18px;margin:16px 0}
+.history h2{font-size:21px;margin:8px 0}
+.bars{display:flex;gap:12px;align-items:end;text-align:center;margin-top:18px}
+.bars div{flex:1;font-size:14px}
+.bars i{display:block;background:#87cbbb;border-radius:7px 7px 0 0;margin:6px auto}
+.bars div:last-child i{background:#116357}
+[data-role] button{min-height:48px}
+[data-role="field"] #fix,[data-role="field"] #cancel{min-height:60px;font-size:18px}
+#repair #cancel{background:white;color:#173833;margin-top:6px}
+[data-role="staff"] aside>.limits,[data-role="staff"] #stats{display:none}
+#saved{background:#116357;color:white}
+#saveNote{font-size:14px}
+[data-role="guest"] li{padding:8px;font-weight:600}
+[data-role="guest"] li::marker{color:#126552}
+[data-role="owner"] main{align-items:start}
+@media(min-width:901px){
+[data-role="owner"] main{grid-template-columns:3fr 2fr}
+[data-role="owner"] .history{margin:0}
+}

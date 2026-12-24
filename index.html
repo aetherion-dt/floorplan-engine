@@ -44,26 +44,107 @@ article .row{font-size:13px;gap:4px}
 svg text{font-size:24px}svg text:nth-of-type(even){font-size:18px}
 output{padding:10px;font-size:15px}
 }
-</style>
+.limits{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:14px}.limits select{font-size:16px}
+#trial{width:100%;min-width:0;height:44px;padding:10px;border:1px solid #b7c8bf;border-radius:10px;font:inherit;color:inherit}
+.compareInput{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:5px}
+#comparison:empty{display:none}
+#comparison output{font-size:14px;line-height:1.4;padding:10px}
+
+[hidden],body:not([data-view="inspector"]) :is(#cases,details,.toggle,.trialField,#comparison),
+body[data-view="admin"] :is(.endpoints,aside>.limits,#result){display:none!important}
+body{background:#f2f7f6}
+h1{margin:20px 0 8px;font-size:clamp(30px,4vw,48px)}
+.roles{display:flex;gap:4px;background:#dfece8;border-radius:14px;padding:4px}
+.roles button{flex:1;background:transparent;border:0;font-weight:600}
+.roles button[aria-pressed=true]{background:white;color:#105249;box-shadow:0 2px 5px #10383318}
+.intro{color:#48655f;font-size:14px;margin:12px 0}
+body[data-view="visitor"] #result:not(.warn) .issue{color:#225447;border-color:#96ccaf}
+aside{box-shadow:0 4px 20px #124d4210}
+#choices{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#choices button{font-size:14px;white-space:pre-line;line-height:1.5}
+#repair{line-height:1.5}
+#repair h2{font-size:21px;margin:10px 0}
+#repair button{width:100%;background:#126552;color:white;font-weight:600;margin-top:14px}
+#repair output{margin:12px 0}
+#repair p{font-size:14px}
+@media(max-width:600px){
+.roles button{font-size:14px;padding:6px}
+.roles{width:100%}
+#cases button{grid-column:span 3}
+}
+</style><link rel="stylesheet" href="roles.css">
 <header><span>◩ AETHERION</span><span>SYNTHETIC PLAN / 01</span></header>
-<h1>Floorplan Engine</h1>
+<div class="row"><h1>Floorplan Engine</h1>
+<div class="roles" role="group" aria-label="Demo view">
+<button id="inspector">Inspector</button><button id="visitor">Visitor</button><button id="admin">Admin</button>
+</div></div>
+<p class="intro">Synthetic data · Local preview only · No live building connection</p>
 <nav id="cases"></nav>
 <main><article>
 <div class="row"><small>LEVEL 01</small><small id="stats"></small></div>
+<p id="invalid" role="alert" hidden></p>
 <svg viewBox="0 0 580 340" role="img" aria-label="Room graph with highlighted route and faults" id="map"></svg>
-<div class="row"><span style="color:#85fbd2">━ Route</span><span>○ Door</span><span style="color:#ffcd64">◆ Step</span><span style="color:#ff9984">◎ Fault</span></div>
+<div id="markers" style="text-align:center;font-size:14px;margin-bottom:8px" hidden></div>
+<div class="row"><span style="color:#85fbd2">━ Route</span><span>○ Door</span><span style="color:#ffcd64">◆ Step</span><span style="color:#ff9984">◎ Fault</span><span style="color:#ffcd64">× Excluded</span></div>
 </article>
-<aside><small>ROUTE INSPECTOR</small>
+<aside><small id="heading">ROUTE INSPECTOR</small>
+<section id="repair" hidden>
+<h2>Studio – Gallery</h2>
+<p>Door D02 starts 12 drawing units east of the shared wall. The coral ring marks the original position.</p>
+<div>Original (392, 95) → Wall (380, 95)</div>
+<output id="change" aria-live="polite"></output>
+<small>STUDIO TO LAB · STEPS ALLOWED</small>
+<p id="impact"></p>
+<button id="fix">Move door to wall</button>
+<p>Edits stay in this preview until reload.</p>
+</section>
 <div class="endpoints"><label>From<select id="src"></select></label>
 <button id="swap" aria-label="Swap start and destination">⇄</button><label>To<select id="dst"></select></label>
+</div>
+<div id="choices" role="group" aria-label="Route shown on map" hidden>
+<button id="standard"></button><button id="accessible"></button>
 </div><label class="toggle"><input type="checkbox" id="flat" checked> Step-free only</label>
+<div class="limits">
+<label>Min width (mm)<select id="widthLimit"><option value="">Off</option><option>850</option><option>900</option><option>1000</option><option>1050</option></select></label>
+<label>Max slope (%)<select id="slopeLimit"><option value="">Off</option><option>3</option><option>4</option><option>6</option><option>8</option></select></label>
+<label>Turn Ø (mm)<select id="turn"><option value="">Off</option><option>1300</option><option>1500</option><option>1700</option><option>1800</option></select></label>
+<label>Obstacle<select id="obstacle"><option>Off</option><option>Lounge</option></select></label>
+</div>
+<div class="trialField"><label for="trial">Compare width (mm)</label>
+<div class="compareInput"><input type="number" id="trial" min="1" step="1" inputmode="numeric" placeholder="Off">
+<button id="clearTrial">Clear</button></div></div>
+<div class="limits" id="comparison" aria-live="polite"></div>
 <output id="result" aria-live="polite"></output></aside></main>
-<footer><span>Shortest route by door count</span><span>Step flags only · No clearance checks</span></footer>
+<details style="margin:16px 0">
+<summary style="cursor:pointer">Shared wall experiment · synthetic millimetres</summary>
+<p>Separate two-room test. The door stays at (1000, 500). Only the east room moves. One drawing unit equals 1 mm here.</p>
+<label>East room offset (mm)<select id="shift"><option>0</option><option>+0.1</option><option>+1</option><option>+5</option><option>-0.1</option><option>-1</option><option>-5</option></select></label>
+<output id="wallResult" aria-live="polite"></output>
+</details>
+<details id="fleet" style="margin:16px 0">
+<summary style="cursor:pointer;padding:12px 0">Compare robot routes</summary>
+<p>Synthetic profiles use the selected rooms, plan and obstacle. Each replaces the inspector limits. Backup routes share no doors with the primary route.</p>
+<div id="robots" aria-live="polite"></div>
+</details>
+<footer><span>Shortest route by door count</span><span>Synthetic limits · No compliance assessment</span></footer>
 <script src="engine.js"></script>
 <script>
 const el=id=>document.getElementById(id)
-let mode='ok'
-for(const [id,label] of Object.entries({ok:'Baseline',cut:'Disconnected',repeat:'Duplicate',step:'Steps only',offset:'Misaligned'})){
+let mode='ok',view='inspector',fixed=false,stepFree=true
+for(const id of ['inspector','visitor','admin']){
+  el(id).onclick=()=>{view=id;draw()}
+}
+el('fix').onclick=()=>{fixed=!fixed;draw()}
+el('standard').onclick=()=>{stepFree=false;draw()}
+el('accessible').onclick=()=>{stepFree=true;draw()}
+function renderRepair(before,after){
+  const state=el('change')
+  state.className=fixed?'':'warn'
+  state.textContent=fixed?'Aligned at (380, 95) · '+after.errors.length+' faults':'Off shared wall · '+before.errors.length+' fault'
+  el('impact').textContent='Before · '+before.path.length+' crossings → '+(fixed?'After':'Preview')+' · '+after.path.length+' crossings'
+  el('fix').textContent=fixed?'Undo door move':'Move door to wall'
+}
+for(const [id,label] of Object.entries({ok:'Baseline',cut:'Disconnected',repeat:'Duplicate door',step:'Steps only',offset:'Misaligned',names:'Duplicate name',overlap:'Overlap',coords:'Invalid coordinates'})){
   const button=document.createElement('button')
   button.textContent=label
   button.id=id
@@ -80,11 +161,153 @@ el('swap').onclick=()=>{
   el('dst').value=from
   draw()
 }
-document.onchange=draw
+function inspectWall(){
+  const rooms=[{name:'West',x:0,y:0,w:1000,h:1000},
+    {name:'East',x:1000+Number(el('shift').value),y:0,w:1000,h:1000}]
+  const out=el('wallResult')
+  out.className='warn'
+  try{
+    const report=analyze({rooms,doors:[{x:1000,y:500}],mmPerUnit:1},'West','East',false)
+    if(report.path) out.className=''
+    out.textContent=report.path?'Shared wall · 1 crossing':'No route · '+(report.errors[0].gap||report.errors[0].reason)
+  }catch(error){
+    if(!(error instanceof PlanError)) throw error
+    out.textContent='Plan rejected · '+error.message
+  }
+}
+inspectWall()
+document.onchange=event=>event.target===el('shift')?inspectWall():draw()
+el('trial').oninput=draw
+el('clearTrial').onclick=()=>{
+  el('trial').value=''
+  draw()
+}
+function shortfallText(item){
+  return item.label+' · '+item.mm+' mm short'
+}
+function compareWidths(current,report,routeAt){
+  const input=el('trial'),panel=el('comparison')
+  if(!input.validity.valid){
+    panel.textContent='Enter a positive whole number in mm.'
+    return
+  }
+  if(!input.value) return
+  const trial=input.valueAsNumber
+  for(const [title,width,result] of [['Current',current,report],['Trial',trial,routeAt(trial)]]){
+    const card=document.createElement('output')
+    const heading=document.createElement('strong')
+    heading.textContent=title+' · '+(width===undefined?'Off':width+' mm')
+    const count=result.path?.length
+    const status=result.path?'Pass · '+count+(count===1?' crossing':' crossings'):'No route'
+    card.append(heading,document.createElement('br'),status)
+    if(!result.path) card.className='warn'
+    if(result.bottleneck) card.append(document.createElement('br'),'Peak gap · '+result.bottleneck.mm+' mm')
+    if(title==='Trial'&&result.bottleneck){
+      for(const item of result.bottleneck.locations)
+        card.append(document.createElement('br'),shortfallText(item))
+    }
+    panel.append(card)
+  }
+}
+function compareRobots(plan,start,end,obstaclesOn){
+  const profiles=[
+    {name:'Compact',widthMm:750,sideGapMm:50,turnMm:1300,maxSlopePct:8,allowSteps:true},
+    {name:'Cart',widthMm:800,sideGapMm:50,turnMm:1500,maxSlopePct:6,allowSteps:false},
+    {name:'Carrier',widthMm:920,sideGapMm:50,turnMm:1700,maxSlopePct:4,allowSteps:false}
+  ]
+  for(const profile of profiles){
+    const r=robotRoutes(plan,start,end,profile,obstaclesOn)
+    const card=document.createElement('output')
+    card.style.cssText='margin:8px 0;white-space:pre-line'
+    if(!r.path) card.className='warn'
+    const route=path=>[start,...path.map(e=>e.to)].join(' → ')
+    const lines=[profile.name+' · '+profile.widthMm+' mm + 2 × '+profile.sideGapMm+' mm = '+r.minWidthMm+' mm required',
+      'Turn Ø '+profile.turnMm+' mm · slope ≤ '+profile.maxSlopePct+'% · '+(profile.allowSteps?'steps allowed':'step-free')]
+    if(r.path){
+      lines.push((r.detour?'Detour +'+r.detour:'Primary')+' · '+route(r.path))
+      if(r.path.length) lines.push('Backup · '+(r.backup?route(r.backup):'No door-disjoint route'))
+    }else{
+      lines.push('No route under this profile')
+      if(r.bottleneck) lines.push('Minimum peak shortfall · '+r.bottleneck.mm+' mm')
+    }
+    card.textContent=lines.join('\n')
+    el('robots').append(card)
+    if(r.closures.length){
+      const label=document.createElement('label')
+      label.textContent=profile.name+' · simulate one blocked door'
+      const selector=document.createElement('select')
+      selector.add(new Option('All doors open',''))
+      r.closures.forEach(({from,to,d},i)=>selector.add(new Option(from+' → '+to+' ('+d.x+', '+d.y+')',i)))
+      const response=document.createElement('p')
+      response.setAttribute('role','status')
+      selector.onchange=event=>{
+        event.stopPropagation()
+        const check=r.closures[selector.value]
+        if(!check) response.textContent=''
+        else if(check.path) response.textContent='Reroute (+'+(check.path.length-r.path.length)+') · '+route(check.path)
+        else response.textContent=check.connected?'No route within robot limits':'No route · disconnected'
+      }
+      label.append(selector)
+      el('robots').append(label,response)
+    }
+  }
+}
 function draw(){
   for(const b of el('cases').children)b.setAttribute('aria-pressed',b.id===mode)
-  const plan=sample(mode),a=el('src').value,b=el('dst').value
-  const {edges,path,errors,isolated,blocked}=analyze(plan,a,b,el('flat').checked)
+  document.body.dataset.view=view
+  const admin=view==='admin',visitor=view==='visitor'
+  for(const id of ['inspector','visitor','admin']) el(id)?.setAttribute('aria-pressed',view===id)
+  el('heading').textContent=admin?'DOOR REVIEW / D02':visitor?'COMPARE ROUTES':'ROUTE INSPECTOR'
+  el('repair').hidden=!admin
+  el('choices').hidden=!visitor
+  const plan=sample(admin?'offset':visitor?'ok':mode)
+  const a=admin?'Studio':el('src').value,b=admin?'Lab':el('dst').value
+  const limit=id=>el(id).value===''?undefined:Number(el(id).value)
+  const minWidthMm=limit('widthLimit'),maxSlopePct=limit('slopeLimit')
+  const minTurnMm=limit('turn'),obstaclesOn=!admin&&el('obstacle').value==='Lounge'
+  const constrained=obstaclesOn||minTurnMm!==undefined||minWidthMm!==undefined||maxSlopePct!==undefined
+  const routeAt=(width,flat=el('flat').checked)=>analyze(plan,a,b,flat,{minWidthMm:width,maxSlopePct,minTurnMm,obstaclesOn})
+  el('robots').textContent='Route comparison unavailable for invalid plans.'
+  el('comparison').replaceChildren()
+  let report
+  el('invalid').hidden=true
+  try{
+    if(admin){
+      const before=analyze(plan,a,b,false)
+      const corrected=sample('offset')
+      corrected.doors[1].x=corrected.rooms[2].x
+      const after=analyze(corrected,a,b,false)
+      renderRepair(before,after)
+      report=fixed?after:before
+    }else if(visitor){
+      for(const [id,flat,label] of [['standard',false,'Steps allowed'],['accessible',true,'Step-free']]){
+        const option=routeAt(minWidthMm,flat)
+        const n=option.path?.length
+        el(id).textContent=label+'\n'+(option.path?n+(n===1?' crossing':' crossings'):'No route')
+        el(id).setAttribute('aria-pressed',stepFree===flat)
+        if(stepFree===flat) report=option
+      }
+    }else{
+      report=routeAt(minWidthMm)
+      el('robots').replaceChildren()
+      compareRobots(plan,a,b,obstaclesOn)
+      compareWidths(minWidthMm,report,routeAt)
+    }
+  }catch(error){
+    if(!(error instanceof PlanError)) throw error
+    el('invalid').textContent=error.message
+    el('invalid').hidden=false
+    el('map').replaceChildren()
+    el('map').setAttribute('aria-label','Invalid plan')
+    el('map').style.display='none'
+    el('markers').hidden=true
+    el('stats').textContent='PLAN REJECTED'
+    el('result').className='warn'
+    el('result').textContent='Routing paused. Select Baseline to restore the sample.'
+    return
+  }
+  el('map').style.display=''
+  const {turns,baseline,edges,path,errors,isolated,blocked,exclusions}=report
   const center=name=>{
     const r=plan.rooms.find(r=>r.name===name)
     return [r.x+90,r.y+75]
@@ -100,21 +323,59 @@ function draw(){
     const nameY=above?y+34:y-26
     const tagY=above?y+59:below?y-52:y+44
     const endpoint=r.name===a&&a===b?'BOTH':r.name===a?'FROM':r.name===b?'TO':''
-    const tag=[endpoint,bad?'ISOLATED':limited?'STEPS':''].filter(Boolean).join(' · ')
+    const tag=[endpoint,bad?'ISOLATED':limited?'BLOCKED':''].filter(Boolean).join(' · ')
     svg+='<rect x="'+r.x+'" y="'+r.y+'" width="180" height="150" fill="'+(bad?'#753932':limited?'#67512c':'#204b46')+'" stroke="'+(bad?'#ff9984':'#a2bab0')+'" stroke-width="3"/>'
     svg+='<text text-anchor="middle" x="'+x+'" y="'+nameY+'" fill="white" font-size="21">'+r.name+'</text><text text-anchor="middle" x="'+x+'" y="'+tagY+'" fill="#fff" font-size="15">'+tag+'</text>'
   }
   const dot=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'" stroke="#103833" stroke-width="3"/>'
   if(path)svg+='<polyline points="'+points.join(' ')+'" fill="none" stroke="#85fbd2" stroke-width="7" stroke-linejoin="round"/>'
+  for(const r of turns){
+    const [x,y]=center(r.name)
+    svg+='<circle class="turn" cx="'+x+'" cy="'+y+'" r="20" fill="none" stroke="#ffcd64" stroke-width="4" stroke-dasharray="7 4"/>'
+  }
+  if(obstaclesOn) for(const o of plan.obstacles){
+    svg+='<rect class="obstacle" x="'+o.x+'" y="'+o.y+'" width="'+o.w+'" height="'+o.h+'" rx="3" fill="#ff9984" stroke="#103833" stroke-width="3"/>'
+  }
   for(const {d:{x,y,step}} of edges)svg+=step?'<rect x="-10" y="-10" width="20" height="20" transform="translate('+x+' '+y+') rotate(45)" fill="#ffcd64"/>':dot(x,y,9,'white')
+  for(const {x,y,step} of exclusions.keys()){
+    // Keep the step diamond visible beneath the exclusion marker.
+    const offset=step?21:0
+    svg+='<g class="excluded" transform="translate('+(x+offset)+' '+y+')"><circle r="14" fill="#103833" stroke="#ffcd64" stroke-width="2"/><path d="M-7 -7L7 7M-7 7L7 -7" stroke="#ffcd64" stroke-width="4"/></g>'
+  }
   for(const {x,y} of errors)svg+='<circle cx="'+x+'" cy="'+y+'" r="17" fill="none" stroke="#ff9984" stroke-width="6"/>'
+  if(admin&&fixed) svg+='<circle cx="392" cy="95" r="17" fill="none" stroke="#ff9984" stroke-dasharray="4 4" stroke-width="3"/><circle cx="380" cy="95" r="12" fill="none" stroke="#85fbd2" stroke-width="4"/>'
   svg+=dot(...center(a),11,'#85fbd2')+dot(...center(b),11,'#85fbd2')
+  const markers=el('markers')
+  markers.hidden=!turns.size&&!obstaclesOn
+  markers.innerHTML=[turns.size?'<span style="color:#ffcd64">◌ Tight turn</span>':'',obstaclesOn?'<span style="color:#ff9984">■ Obstacle</span>':''].filter(Boolean).join(' &nbsp; ')
   el('map').innerHTML=svg
   el('map').setAttribute('aria-label',a+' to '+b+(path?', '+path.length+' crossings':', no route'))
   el('stats').textContent=plan.rooms.length+' ROOMS / '+edges.length+' EDGES'
-  const notes=[...errors.map(e=>e.reason+' ('+e.x+', '+e.y+')'),...isolated.map(r=>r.name+' disconnected from '+a),...blocked.map(r=>r.name+' requires steps')]
-  el('result').className=notes.length?'warn':''
-  el('result').innerHTML=(path?'<b>'+path.length+' '+(path.length===1?'crossing':'crossings')+'</b>'+[a,...path.map(p=>p.to)].join(' → '):'<b>No route'+(blocked.some(r=>r.name===b)?' without steps':'')+'</b>')+notes.map(n=>'<div class="issue">'+n+'</div>').join('')
+  const notes=[...errors.map(e=>e.reason+' ('+e.x+', '+e.y+')'),...isolated.map(r=>r.name+' disconnected from '+a),...blocked.map(r=>r.name+(constrained?' blocked by filters':' requires steps'))]
+  for(const r of turns) notes.push('◌ '+r.name+' turn · '+r.turnMm+' mm < '+minTurnMm+' mm')
+  for(const edge of edges){
+    const reasons=exclusions.get(edge.d)
+    if(reasons&&(constrained||reasons.some(reason=>reason!=='steps')))
+      notes.push(edge.a+' – '+edge.b+' · '+reasons.join(', '))
+  }
+  if(path&&path.length>baseline.length)
+    notes.unshift('Detour · +'+(path.length-baseline.length)+' crossings vs unfiltered')
+  el('result').className=notes.length&&!(visitor&&path)?'warn':''
+  el('result').innerHTML=(path?'<b>'+path.length+' '+(path.length===1?'crossing':'crossings')+'</b>'+[a,...path.map(p=>p.to)].join(' → '):'<b>No route'+(blocked.some(r=>r.name===b)?(constrained?' with these filters':' without steps'):'')+'</b>')+notes.map(n=>'<div class="issue">'+n+'</div>').join('')
+  if(report.bottleneck){
+    const {mm,locations}=report.bottleneck
+    const detail=document.createElement('div')
+    detail.className='issue bottleneck'
+    detail.style.whiteSpace='pre-line'
+    detail.textContent=['Minimum peak shortfall · '+mm+' mm',
+      ...locations.map(shortfallText)].join('\n')
+    el('result').querySelector('b').after(detail)
+  }
+  for(const issue of errors) if(issue.gap){
+    const detail=document.createElement('div')
+    detail.className='issue'
+    detail.textContent=issue.gap
+    el('result').append(detail)
+  }
 }
-draw()
-</script></html>
+</script><script src="roles.js"></script></html>
