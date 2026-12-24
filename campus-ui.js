@@ -186,7 +186,7 @@
       bad=true
       head=T(place(stop)+'에서 막힙니다','Blocked in '+place(stop).replace('T','t'),place(stop)+'で止まります')
       const open=c.reopeningOptions(from,to,{closed:shut,flat})
-      if(open.length) text=T('다시 열면: ','If reopened: ','再開すれば: ')+open.map(o=>o.reopen.map(name).join(' + ')+' '+num(c.measure(c.route(from,to,{closed:shut.filter(s=>!o.reopen.includes(s)),flat})).metres)+' m').join(' · ')
+      if(open.length) text=(open.length>1?T('다시 열면 ','If reopened: ','再開すれば: '):T('다시 열면 가는 길은 ','The way if reopened: ','再開後の経路: '))+open.map(o=>num(c.measure(c.route(from,to,{closed:shut.filter(s=>!o.reopen.includes(s)),flat})).metres)+' m ('+o.reopen.map(name).join(' + ')+')').join(' · ')
     }else{
       const now=c.measure(path).metres,then=c.measure(usual).metres
       head=now>then?num(then)+' m → '+num(now)+' m':distance(path)

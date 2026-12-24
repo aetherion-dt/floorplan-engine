@@ -511,11 +511,11 @@ def towers(browser):
         assert 'Bridges: 1,440 of 1,799 rooms' in v.text('#answer') and '1,746' in v.text('#answer')
         # It opens on the answer: towers B and C are cut off, the trip ends at the bridge.
         assert p.locator('#towers .storey.lost').count() == 2 and p.locator('#towers .way').count() == 0
-        assert 'Blocked in tower A, floor 1' in v.text('#status') and 'Bridges 170 m' in v.text('#status')
+        assert 'Blocked in tower A, floor 1' in v.text('#status') and 'The way if reopened: 170 m (Bridges)' in v.text('#status')
         assert p.input_value('#level') == 'A01' and '✕ Bridge to B' in p.text_content('#floor')
         assert p.locator('#floor .usual-way').count() == 1
         row('Both lifts').click()
-        assert 'Blocked in tower C, floor 1' in v.text('#status') and 'West lift 170 m' in v.text('#status') and 'East lift 330 m' in v.text('#status')
+        assert 'Blocked in tower C, floor 1' in v.text('#status') and '170 m (West lift)' in v.text('#status') and '330 m (East lift)' in v.text('#status')
         # 97 floors above the ground floors, in three blocks.
         assert p.locator('#towers .storey.lost').count() == 3 and p.input_value('#level') == 'C01'
         row('West lift').click()
