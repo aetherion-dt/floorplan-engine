@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Floorplan Engine · IFC replay</title>
+<style>
+*{box-sizing:border-box}body{max-width:1030px;margin:auto;padding:3vw;background:#f0f6f4;color:#173f39;font:16px/1.45 system-ui}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+header,small{font:bold 12px monospace;letter-spacing:1px}
+h1{letter-spacing:-.04em;margin:16px 0 0}p{margin:6px 0 14px}
+main{display:grid;grid-template-columns:1.2fr 1fr;gap:14px}article,aside{background:white;padding:18px;border-radius:18px}
+input,select,button{min-height:46px;font:inherit;color:inherit;padding:8px;border:1px solid #95b5ad;background:white;border-radius:10px;width:100%}
+button{cursor:pointer}#play{background:#116353;color:white}label{flex:1;min-width:125px}
+output{display:block;background:#dcf7e8;padding:12px;border-radius:10px;font-weight:650;margin:12px 0}
+.fail{background:#ffe0d3;color:#822f1a}
+ol{padding:0;list-style:none}li{border-left:5px solid #d3dfdd;padding:8px 12px;margin:3px 0;background:#f2f6f5}
+.pass{border-color:#088468;background:#d8f6e9}
+li.fail{border-color:#c34520}a{color:#116353}
+#source,footer{font-size:14px;margin:14px 0}
+:focus-visible{outline:3px solid #278975}
+@media(max-width:740px){main{grid-template-columns:1fr}article,aside{padding:13px}h1{font-size:26px}li{padding:5px 10px}ol{margin:8px 0}}
+#range{white-space:pre-line;font-size:15px}output[hidden]{display:none}.review{background:#fff1bc;color:#64430b}
+#summary{font-weight:600;margin:10px 0}
+.margin{display:block;font-size:14px;padding:5px 8px;border-radius:6px;margin:4px 0}
+li.checked{border-color:#34647a}
+details{margin:12px 0}summary{cursor:pointer;padding:12px 0;font-weight:650}
+#targets{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:6px}
+#targets button{font-size:14px;white-space:pre-line;text-align:left}
+#targets button[aria-pressed=true]{box-shadow:inset 0 0 0 2px currentColor}
+#impact{font-size:14px;background:#edf4fa;color:#193d59;padding:12px;border-radius:10px;margin-bottom:12px}
+#impact p{margin:6px 0}
+#delta:not(:empty){margin-top:8px;padding:10px;background:#edf4fa;white-space:pre-line;font-size:14px;border-radius:10px}
+#observations button{white-space:pre-line;text-align:left;margin:3px 0;font-size:14px}
+#observations [aria-pressed=true]{outline:2px solid #153d37}
+</style>
+<header>AETHERION / IFC <a href="index.html">Synthetic lab</a></header>
+<h1>Schependomlaan · Door check</h1>
+<p>Public design record · No live sensors · Simulated width requirement</p>
+<main><article>
+<small>01 / SELECT ROUTE</small>
+<div class="row"><label>From<select id="start"></select></label><label>To<select id="end"></select></label></div>
+<div class="row"><label>Required width<input id="width" type="number" inputmode="decimal" min="0.1" step="any" value="850" required></label>
+<label>Input unit<select id="unit"><option>mm</option><option>cm</option><option>m</option></select></label></div>
+<label>Assumed position error per jamb<select id="error"><option value="0">None</option><option value="0.1">±0.1 mm</option><option value="1">±1 mm</option><option value="5">±5 mm</option></select></label>
+<details id="compare"><summary>Compare destinations</summary>
+<p>Choose a room to inspect its route. Margins include the assumed error.</p>
+<output id="priority" aria-live="polite" style="white-space:pre-line;font-size:14px"></output>
+<div id="impact" role="status"></div>
+<div id="targets"></div></details>
+<output tabindex="-1" id="range" aria-live="polite" hidden></output>
+<button id="pin" disabled>Pin current settings</button>
+<div id="delta" role="status"></div>
+<p>Each edge may move independently. This simulated range is not a measured tolerance.</p>
+<small>REPLAY · NOMINAL WIDTH ONLY</small>
+<output id="result" role="status"></output>
+<div class="row"><button id="play">Replay door checks</button><button id="next">Inspect next door</button></div>
+</article>
+<aside><small>02 / DOOR MARGINS · IN ROUTE ORDER</small><div id="summary" role="status"></div>
+<ol id="trace"></ol><div id="progress" role="status"></div>
+<details id="ble" hidden>
+<summary>Check BLE room transitions</summary>
+<p>Synthetic room estimates · No sensor connection. Uses the width and jamb error above. A return within 4 seconds is a review cue, not proof of a location error.</p>
+<div id="observations"></div>
+<p>Choose a transition to inspect its doors. Check scan gaps and room mapping before changing the plan.</p>
+</details>
+</aside></main>
+<p id="source" role="status"></p>
+<output id="diagnostic" class="fail" role="status" hidden></output>
+<button id="refresh">Read pinned public IFC again · 47 MB</button>
+<footer>OverallWidth is a design dimension. Clear opening, door swing and site conditions are unknown. This schematic checks the shortest door sequence in an eight-space subset only. No clearance certification or live routing.<br>
+Adapted from <a href="https://github.com/openBIMstandards/Archive-DataSetSchependomlaan/tree/e6971d897b60f04ea28b4e3f2acf80d05f269197">Schependomlaan IFC</a> by ROOT bv, © original owners. <a href="https://raw.githubusercontent.com/openBIMstandards/Archive-DataSetSchependomlaan/e6971d897b60f04ea28b4e3f2acf80d05f269197/LICENSE.MD">Source terms</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Selected room numbers and door boundaries, translated labels and computed checks.</footer>
+<script src="engine.js"></script><script src="ifc-record.js"></script><script src="ifc-snapshot.js"></script><script src="ifc-ui.js"></script></html>

@@ -1,0 +1,1757 @@
+{
+  "source": {
+    "url": "https://raw.githubusercontent.com/openBIMstandards/Archive-DataSetSchependomlaan/e6971d897b60f04ea28b4e3f2acf80d05f269197/Design%20model%20IFC/IFC%20Schependomlaan.ifc",
+    "sha256": "2c3565ca1904f2aa61adab92024cf3755b2c5b21a498144d3094d7cb58cebec7",
+    "credit": "Schependomlaan IFC by ROOT bv, © original owners",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "adaptation": "Space codes, undirected door boundaries and overall widths"
+  },
+  "nodes": [
+    {
+      "id": "268319",
+      "code": "A0.01"
+    },
+    {
+      "id": "268689",
+      "code": "A0.00"
+    },
+    {
+      "id": "269205",
+      "code": "A0.02"
+    },
+    {
+      "id": "275680",
+      "code": "3.08"
+    },
+    {
+      "id": "276072",
+      "code": "3.07"
+    },
+    {
+      "id": "276464",
+      "code": "3.06"
+    },
+    {
+      "id": "276852",
+      "code": "3.09"
+    },
+    {
+      "id": "277328",
+      "code": "3.03"
+    },
+    {
+      "id": "277716",
+      "code": "3.04"
+    },
+    {
+      "id": "278104",
+      "code": "3.01"
+    },
+    {
+      "id": "278514",
+      "code": "3.00"
+    },
+    {
+      "id": "278902",
+      "code": "3.02"
+    },
+    {
+      "id": "279316",
+      "code": "3.05"
+    },
+    {
+      "id": "279770",
+      "code": "2.10"
+    },
+    {
+      "id": "280158",
+      "code": "2.08"
+    },
+    {
+      "id": "280568",
+      "code": "2.05"
+    },
+    {
+      "id": "280978",
+      "code": "2.06"
+    },
+    {
+      "id": "281388",
+      "code": "2.07"
+    },
+    {
+      "id": "281776",
+      "code": "2.09"
+    },
+    {
+      "id": "282230",
+      "code": "2.03"
+    },
+    {
+      "id": "282640",
+      "code": "2.04"
+    },
+    {
+      "id": "283028",
+      "code": "1.02"
+    },
+    {
+      "id": "283416",
+      "code": "2.01"
+    },
+    {
+      "id": "283936",
+      "code": "2.00"
+    },
+    {
+      "id": "284324",
+      "code": "1.01"
+    },
+    {
+      "id": "284756",
+      "code": "1.06"
+    },
+    {
+      "id": "285144",
+      "code": "1.07"
+    },
+    {
+      "id": "285532",
+      "code": "1.02"
+    },
+    {
+      "id": "285986",
+      "code": "1.00"
+    },
+    {
+      "id": "286396",
+      "code": "1.05"
+    },
+    {
+      "id": "286784",
+      "code": "1.04"
+    },
+    {
+      "id": "287348",
+      "code": "1.03"
+    },
+    {
+      "id": "564686",
+      "code": "4.06"
+    },
+    {
+      "id": "565099",
+      "code": "6.07"
+    },
+    {
+      "id": "565536",
+      "code": "6.06"
+    },
+    {
+      "id": "566273",
+      "code": "6.05"
+    },
+    {
+      "id": "566661",
+      "code": "6.08"
+    },
+    {
+      "id": "567340",
+      "code": "6.03"
+    },
+    {
+      "id": "568062",
+      "code": "6.04"
+    },
+    {
+      "id": "568450",
+      "code": "6.01"
+    },
+    {
+      "id": "568838",
+      "code": "5.09"
+    },
+    {
+      "id": "569226",
+      "code": "6.02"
+    },
+    {
+      "id": "569680",
+      "code": "6.00"
+    },
+    {
+      "id": "570068",
+      "code": "5.07"
+    },
+    {
+      "id": "570522",
+      "code": "5.00"
+    },
+    {
+      "id": "570910",
+      "code": "5.05"
+    },
+    {
+      "id": "571320",
+      "code": "5.06"
+    },
+    {
+      "id": "571708",
+      "code": "5.08"
+    },
+    {
+      "id": "572140",
+      "code": "5.03"
+    },
+    {
+      "id": "572528",
+      "code": "5.04"
+    },
+    {
+      "id": "572916",
+      "code": "5.02"
+    },
+    {
+      "id": "573304",
+      "code": "5.01"
+    },
+    {
+      "id": "573692",
+      "code": "4.01"
+    },
+    {
+      "id": "574102",
+      "code": "4.07"
+    },
+    {
+      "id": "574490",
+      "code": "4.08"
+    },
+    {
+      "id": "574878",
+      "code": "4.02"
+    },
+    {
+      "id": "575288",
+      "code": "4.00"
+    },
+    {
+      "id": "575720",
+      "code": "4.05"
+    },
+    {
+      "id": "576108",
+      "code": "4.04"
+    },
+    {
+      "id": "576562",
+      "code": "4.03"
+    },
+    {
+      "id": "578378",
+      "code": "A1.01"
+    },
+    {
+      "id": "758549",
+      "code": "7.06"
+    },
+    {
+      "id": "758940",
+      "code": "8.09"
+    },
+    {
+      "id": "759328",
+      "code": "8.07"
+    },
+    {
+      "id": "759782",
+      "code": "8.00"
+    },
+    {
+      "id": "760170",
+      "code": "8.05"
+    },
+    {
+      "id": "760580",
+      "code": "8.06"
+    },
+    {
+      "id": "760968",
+      "code": "8.08"
+    },
+    {
+      "id": "761400",
+      "code": "8.03"
+    },
+    {
+      "id": "761788",
+      "code": "8.04"
+    },
+    {
+      "id": "762176",
+      "code": "8.02"
+    },
+    {
+      "id": "762564",
+      "code": "8.01"
+    },
+    {
+      "id": "762952",
+      "code": "7.01"
+    },
+    {
+      "id": "763362",
+      "code": "7.07"
+    },
+    {
+      "id": "763750",
+      "code": "7.08"
+    },
+    {
+      "id": "764138",
+      "code": "7.02"
+    },
+    {
+      "id": "764548",
+      "code": "7.00"
+    },
+    {
+      "id": "764980",
+      "code": "7.05"
+    },
+    {
+      "id": "765368",
+      "code": "7.04"
+    },
+    {
+      "id": "765822",
+      "code": "7.03"
+    },
+    {
+      "id": "769738",
+      "code": "A2.01"
+    },
+    {
+      "id": "906198",
+      "code": "9.06"
+    },
+    {
+      "id": "906598",
+      "code": "10.07"
+    },
+    {
+      "id": "907072",
+      "code": "10.00"
+    },
+    {
+      "id": "907618",
+      "code": "10.05"
+    },
+    {
+      "id": "908482",
+      "code": "10.06"
+    },
+    {
+      "id": "926406",
+      "code": "10.08"
+    },
+    {
+      "id": "927046",
+      "code": "10.03"
+    },
+    {
+      "id": "944942",
+      "code": "10.04"
+    },
+    {
+      "id": "945330",
+      "code": "10.02"
+    },
+    {
+      "id": "945727",
+      "code": "10.01"
+    },
+    {
+      "id": "946115",
+      "code": "9.01"
+    },
+    {
+      "id": "946525",
+      "code": "9.07"
+    },
+    {
+      "id": "946913",
+      "code": "9.08"
+    },
+    {
+      "id": "947301",
+      "code": "9.02"
+    },
+    {
+      "id": "947711",
+      "code": "9.00"
+    },
+    {
+      "id": "948278",
+      "code": "9.05"
+    },
+    {
+      "id": "949082",
+      "code": "9.04"
+    },
+    {
+      "id": "949750",
+      "code": "9.03"
+    },
+    {
+      "id": "976945",
+      "code": "A3.01"
+    }
+  ],
+  "edges": [
+    {
+      "id": "209023",
+      "a": "284324",
+      "b": "285986",
+      "widthMm": 680
+    },
+    {
+      "id": "216098",
+      "a": "285986",
+      "b": "287348",
+      "widthMm": 930
+    },
+    {
+      "id": "219684",
+      "a": "285144",
+      "b": "286784",
+      "widthMm": 930
+    },
+    {
+      "id": "224758",
+      "a": "280568",
+      "b": "280978",
+      "widthMm": 930
+    },
+    {
+      "id": "227798",
+      "a": "280568",
+      "b": "281388",
+      "widthMm": 930
+    },
+    {
+      "id": "231560",
+      "a": "280158",
+      "b": "280568",
+      "widthMm": 930
+    },
+    {
+      "id": "235155",
+      "a": "283416",
+      "b": "283936",
+      "widthMm": 680
+    },
+    {
+      "id": "238143",
+      "a": "282230",
+      "b": "283936",
+      "widthMm": 930
+    },
+    {
+      "id": "238633",
+      "a": "283028",
+      "b": "283936",
+      "widthMm": 930
+    },
+    {
+      "id": "244066",
+      "a": "276464",
+      "b": "279316",
+      "widthMm": 930
+    },
+    {
+      "id": "247606",
+      "a": "275680",
+      "b": "279316",
+      "widthMm": 930
+    },
+    {
+      "id": "249633",
+      "a": "277328",
+      "b": "279316",
+      "widthMm": 930
+    },
+    {
+      "id": "249851",
+      "a": "278104",
+      "b": "278514",
+      "widthMm": 680
+    },
+    {
+      "id": "258415",
+      "a": "278902",
+      "b": "279316",
+      "widthMm": 930
+    },
+    {
+      "id": "261759",
+      "a": "276852",
+      "b": "279316",
+      "widthMm": 930
+    },
+    {
+      "id": "263487",
+      "a": "279770",
+      "b": "280568",
+      "widthMm": 930
+    },
+    {
+      "id": "264611",
+      "a": "268689",
+      "b": "285986",
+      "widthMm": 1016
+    },
+    {
+      "id": "270908",
+      "a": "268319",
+      "b": "268689",
+      "widthMm": 1470
+    },
+    {
+      "id": "294002",
+      "a": "277328",
+      "b": "278514",
+      "widthMm": 930
+    },
+    {
+      "id": "302103",
+      "a": "281776",
+      "b": "282640",
+      "widthMm": 930
+    },
+    {
+      "id": "302771",
+      "a": "280568",
+      "b": "282640",
+      "widthMm": 930
+    }
+  ],
+  "unresolved": [
+    {
+      "id": "63563",
+      "rooms": [
+        "287348"
+      ],
+      "widthMm": null,
+      "reason": "one-sided"
+    },
+    {
+      "id": "73073",
+      "rooms": [],
+      "widthMm": 1210,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "74134",
+      "rooms": [],
+      "widthMm": null,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "74229",
+      "rooms": [],
+      "widthMm": null,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "74328",
+      "rooms": [],
+      "widthMm": null,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "74565",
+      "rooms": [],
+      "widthMm": null,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "76513",
+      "rooms": [
+        "287348"
+      ],
+      "widthMm": null,
+      "reason": "one-sided"
+    },
+    {
+      "id": "77756",
+      "rooms": [],
+      "widthMm": 1715,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "79144",
+      "rooms": [
+        "287348"
+      ],
+      "widthMm": null,
+      "reason": "one-sided"
+    },
+    {
+      "id": "79303",
+      "rooms": [],
+      "widthMm": null,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "79462",
+      "rooms": [],
+      "widthMm": null,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "80219",
+      "rooms": [
+        "287348"
+      ],
+      "widthMm": null,
+      "reason": "one-sided"
+    },
+    {
+      "id": "81462",
+      "rooms": [],
+      "widthMm": 1715,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "82418",
+      "rooms": [],
+      "widthMm": null,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "82513",
+      "rooms": [],
+      "widthMm": null,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "85089",
+      "rooms": [
+        "282230"
+      ],
+      "widthMm": null,
+      "reason": "one-sided"
+    },
+    {
+      "id": "85242",
+      "rooms": [
+        "287348"
+      ],
+      "widthMm": null,
+      "reason": "one-sided"
+    },
+    {
+      "id": "85464",
+      "rooms": [
+        "282230"
+      ],
+      "widthMm": null,
+      "reason": "one-sided"
+    },
+    {
+      "id": "85559",
+      "rooms": [],
+      "widthMm": null,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "85907",
+      "rooms": [
+        "282230"
+      ],
+      "widthMm": null,
+      "reason": "one-sided"
+    },
+    {
+      "id": "86002",
+      "rooms": [],
+      "widthMm": null,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "86282",
+      "rooms": [],
+      "widthMm": null,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "86377",
+      "rooms": [],
+      "widthMm": null,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "86878",
+      "rooms": [
+        "282230"
+      ],
+      "widthMm": null,
+      "reason": "one-sided"
+    },
+    {
+      "id": "87288",
+      "rooms": [
+        "287348"
+      ],
+      "widthMm": null,
+      "reason": "one-sided"
+    },
+    {
+      "id": "122602",
+      "rooms": [
+        "287348"
+      ],
+      "widthMm": null,
+      "reason": "one-sided"
+    },
+    {
+      "id": "122904",
+      "rooms": [
+        "287348"
+      ],
+      "widthMm": null,
+      "reason": "one-sided"
+    },
+    {
+      "id": "126559",
+      "rooms": [],
+      "widthMm": 1034,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "128666",
+      "rooms": [],
+      "widthMm": 1034,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "141964",
+      "rooms": [],
+      "widthMm": 1210,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "143009",
+      "rooms": [],
+      "widthMm": null,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "143104",
+      "rooms": [],
+      "widthMm": null,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "143199",
+      "rooms": [],
+      "widthMm": null,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "143294",
+      "rooms": [],
+      "widthMm": null,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "156395",
+      "rooms": [],
+      "widthMm": 2860,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "157458",
+      "rooms": [],
+      "widthMm": null,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "157647",
+      "rooms": [],
+      "widthMm": null,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "157836",
+      "rooms": [],
+      "widthMm": null,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "157989",
+      "rooms": [],
+      "widthMm": null,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "187290",
+      "rooms": [],
+      "widthMm": 1715,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "189383",
+      "rooms": [],
+      "widthMm": 1715,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "209315",
+      "rooms": [],
+      "widthMm": null,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "209412",
+      "rooms": [],
+      "widthMm": null,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "209576",
+      "rooms": [],
+      "widthMm": null,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "209817",
+      "rooms": [],
+      "widthMm": null,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "209998",
+      "rooms": [],
+      "widthMm": null,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "262155",
+      "rooms": [],
+      "widthMm": null,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "262440",
+      "rooms": [],
+      "widthMm": null,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "262529",
+      "rooms": [],
+      "widthMm": null,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "262770",
+      "rooms": [],
+      "widthMm": null,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "272494",
+      "rooms": [
+        "269205"
+      ],
+      "widthMm": 1034,
+      "reason": "one-sided"
+    },
+    {
+      "id": "274145",
+      "rooms": [
+        "282230"
+      ],
+      "widthMm": null,
+      "reason": "one-sided"
+    },
+    {
+      "id": "274234",
+      "rooms": [
+        "282230"
+      ],
+      "widthMm": null,
+      "reason": "one-sided"
+    },
+    {
+      "id": "274323",
+      "rooms": [
+        "282230"
+      ],
+      "widthMm": null,
+      "reason": "one-sided"
+    },
+    {
+      "id": "274412",
+      "rooms": [
+        "282230"
+      ],
+      "widthMm": null,
+      "reason": "one-sided"
+    },
+    {
+      "id": "311794",
+      "rooms": [],
+      "widthMm": 1016,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "316267",
+      "rooms": [],
+      "widthMm": 1016,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "346870",
+      "rooms": [],
+      "widthMm": 2470,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "347931",
+      "rooms": [],
+      "widthMm": null,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "348126",
+      "rooms": [],
+      "widthMm": null,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "348321",
+      "rooms": [],
+      "widthMm": null,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "348480",
+      "rooms": [],
+      "widthMm": null,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "396603",
+      "rooms": [],
+      "widthMm": null,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "396762",
+      "rooms": [],
+      "widthMm": null,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "396921",
+      "rooms": [],
+      "widthMm": null,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "397116",
+      "rooms": [],
+      "widthMm": null,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "406457",
+      "rooms": [],
+      "widthMm": 2470,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "427809",
+      "rooms": [],
+      "widthMm": 2860,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "433260",
+      "rooms": [],
+      "widthMm": null,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "433665",
+      "rooms": [],
+      "widthMm": null,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "434117",
+      "rooms": [],
+      "widthMm": null,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "537275",
+      "rooms": [],
+      "widthMm": 630,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "540099",
+      "rooms": [],
+      "widthMm": 630,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "544959",
+      "rooms": [],
+      "widthMm": null,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "545200",
+      "rooms": [
+        "578378"
+      ],
+      "widthMm": null,
+      "reason": "one-sided"
+    },
+    {
+      "id": "560858",
+      "rooms": [],
+      "widthMm": 680,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "561231",
+      "rooms": [
+        "578378"
+      ],
+      "widthMm": null,
+      "reason": "one-sided"
+    },
+    {
+      "id": "561395",
+      "rooms": [],
+      "widthMm": null,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "561490",
+      "rooms": [
+        "578378"
+      ],
+      "widthMm": null,
+      "reason": "one-sided"
+    },
+    {
+      "id": "561579",
+      "rooms": [],
+      "widthMm": null,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "561668",
+      "rooms": [],
+      "widthMm": null,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "561757",
+      "rooms": [],
+      "widthMm": null,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "561846",
+      "rooms": [],
+      "widthMm": null,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "562837",
+      "rooms": [],
+      "widthMm": 1016,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "598150",
+      "rooms": [],
+      "widthMm": 1016,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "609617",
+      "rooms": [],
+      "widthMm": null,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "619930",
+      "rooms": [],
+      "widthMm": 2540,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "621069",
+      "rooms": [],
+      "widthMm": null,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "621264",
+      "rooms": [],
+      "widthMm": null,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "621423",
+      "rooms": [],
+      "widthMm": null,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "641291",
+      "rooms": [],
+      "widthMm": 1715,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "642347",
+      "rooms": [
+        "765822"
+      ],
+      "widthMm": null,
+      "reason": "one-sided"
+    },
+    {
+      "id": "642506",
+      "rooms": [],
+      "widthMm": null,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "642665",
+      "rooms": [],
+      "widthMm": null,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "644987",
+      "rooms": [],
+      "widthMm": 1715,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "645932",
+      "rooms": [
+        "765822"
+      ],
+      "widthMm": null,
+      "reason": "one-sided"
+    },
+    {
+      "id": "646027",
+      "rooms": [],
+      "widthMm": null,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "646122",
+      "rooms": [],
+      "widthMm": null,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "660543",
+      "rooms": [],
+      "widthMm": null,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "660702",
+      "rooms": [],
+      "widthMm": null,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "661108",
+      "rooms": [],
+      "widthMm": null,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "670101",
+      "rooms": [],
+      "widthMm": 2540,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "712636",
+      "rooms": [],
+      "widthMm": 1715,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "718723",
+      "rooms": [],
+      "widthMm": 1715,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "725758",
+      "rooms": [
+        "761400"
+      ],
+      "widthMm": null,
+      "reason": "one-sided"
+    },
+    {
+      "id": "725853",
+      "rooms": [],
+      "widthMm": null,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "725948",
+      "rooms": [],
+      "widthMm": null,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "726242",
+      "rooms": [],
+      "widthMm": null,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "726337",
+      "rooms": [],
+      "widthMm": null,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "726432",
+      "rooms": [
+        "761400"
+      ],
+      "widthMm": null,
+      "reason": "one-sided"
+    },
+    {
+      "id": "740224",
+      "rooms": [],
+      "widthMm": null,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "740388",
+      "rooms": [],
+      "widthMm": null,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "740629",
+      "rooms": [
+        "769738"
+      ],
+      "widthMm": null,
+      "reason": "one-sided"
+    },
+    {
+      "id": "754271",
+      "rooms": [],
+      "widthMm": 1016,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "755647",
+      "rooms": [
+        "769738"
+      ],
+      "widthMm": null,
+      "reason": "one-sided"
+    },
+    {
+      "id": "755742",
+      "rooms": [
+        "769738"
+      ],
+      "widthMm": null,
+      "reason": "one-sided"
+    },
+    {
+      "id": "755831",
+      "rooms": [],
+      "widthMm": null,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "755920",
+      "rooms": [],
+      "widthMm": null,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "756009",
+      "rooms": [],
+      "widthMm": null,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "766948",
+      "rooms": [],
+      "widthMm": 630,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "767170",
+      "rooms": [],
+      "widthMm": 630,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "776704",
+      "rooms": [
+        "976945"
+      ],
+      "widthMm": null,
+      "reason": "one-sided"
+    },
+    {
+      "id": "821425",
+      "rooms": [],
+      "widthMm": 1016,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "823154",
+      "rooms": [],
+      "widthMm": 1016,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "905382",
+      "rooms": [],
+      "widthMm": null,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "968920",
+      "rooms": [],
+      "widthMm": 2540,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "971345",
+      "rooms": [],
+      "widthMm": 2540,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "974677",
+      "rooms": [
+        "976945"
+      ],
+      "widthMm": null,
+      "reason": "one-sided"
+    },
+    {
+      "id": "974766",
+      "rooms": [],
+      "widthMm": null,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "974861",
+      "rooms": [
+        "976945"
+      ],
+      "widthMm": null,
+      "reason": "one-sided"
+    },
+    {
+      "id": "974950",
+      "rooms": [],
+      "widthMm": null,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "975039",
+      "rooms": [],
+      "widthMm": null,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "975128",
+      "rooms": [],
+      "widthMm": null,
+      "reason": "no-boundary"
+    },
+    {
+      "id": "975217",
+      "rooms": [],
+      "widthMm": null,
+      "reason": "no-boundary"
+    }
+  ],
+  "inferred": [
+    {
+      "id": "213049",
+      "a": "285986",
+      "b": "286396",
+      "widthMm": 930,
+      "status": "inferred"
+    },
+    {
+      "id": "244556",
+      "a": "279316",
+      "b": "276072",
+      "widthMm": 930,
+      "status": "inferred"
+    },
+    {
+      "id": "255187",
+      "a": "285532",
+      "b": "285986",
+      "widthMm": 930,
+      "status": "inferred"
+    },
+    {
+      "id": "293512",
+      "a": "284756",
+      "b": "285986",
+      "widthMm": 930,
+      "status": "inferred"
+    },
+    {
+      "id": "515914",
+      "a": "575288",
+      "b": "564686",
+      "widthMm": 930,
+      "status": "inferred"
+    },
+    {
+      "id": "517791",
+      "a": "574490",
+      "b": "575288",
+      "widthMm": 930,
+      "status": "inferred"
+    },
+    {
+      "id": "521061",
+      "a": "574878",
+      "b": "575288",
+      "widthMm": 930,
+      "status": "inferred"
+    },
+    {
+      "id": "525728",
+      "a": "573692",
+      "b": "575288",
+      "widthMm": 680,
+      "status": "inferred"
+    },
+    {
+      "id": "525946",
+      "a": "575288",
+      "b": "575720",
+      "widthMm": 930,
+      "status": "inferred"
+    },
+    {
+      "id": "529520",
+      "a": "575288",
+      "b": "576108",
+      "widthMm": 930,
+      "status": "inferred"
+    },
+    {
+      "id": "530379",
+      "a": "572916",
+      "b": "570522",
+      "widthMm": 930,
+      "status": "inferred"
+    },
+    {
+      "id": "533147",
+      "a": "570522",
+      "b": "570910",
+      "widthMm": 930,
+      "status": "inferred"
+    },
+    {
+      "id": "541126",
+      "a": "571708",
+      "b": "572140",
+      "widthMm": 930,
+      "status": "inferred"
+    },
+    {
+      "id": "543946",
+      "a": "570522",
+      "b": "571320",
+      "widthMm": 930,
+      "status": "inferred"
+    },
+    {
+      "id": "547287",
+      "a": "569680",
+      "b": "566273",
+      "widthMm": 930,
+      "status": "inferred"
+    },
+    {
+      "id": "547777",
+      "a": "569680",
+      "b": "565536",
+      "widthMm": 930,
+      "status": "inferred"
+    },
+    {
+      "id": "550649",
+      "a": "565099",
+      "b": "569680",
+      "widthMm": 930,
+      "status": "inferred"
+    },
+    {
+      "id": "552649",
+      "a": "567340",
+      "b": "569680",
+      "widthMm": 930,
+      "status": "inferred"
+    },
+    {
+      "id": "555521",
+      "a": "569226",
+      "b": "569680",
+      "widthMm": 930,
+      "status": "inferred"
+    },
+    {
+      "id": "577520",
+      "a": "566661",
+      "b": "569680",
+      "widthMm": 930,
+      "status": "inferred"
+    },
+    {
+      "id": "582031",
+      "a": "574102",
+      "b": "575288",
+      "widthMm": 930,
+      "status": "inferred"
+    },
+    {
+      "id": "582946",
+      "a": "570068",
+      "b": "570522",
+      "widthMm": 930,
+      "status": "inferred"
+    },
+    {
+      "id": "590103",
+      "a": "570522",
+      "b": "572528",
+      "widthMm": 930,
+      "status": "inferred"
+    },
+    {
+      "id": "740989",
+      "a": "764548",
+      "b": "758549",
+      "widthMm": 930,
+      "status": "inferred"
+    },
+    {
+      "id": "742836",
+      "a": "763750",
+      "b": "764548",
+      "widthMm": 930,
+      "status": "inferred"
+    },
+    {
+      "id": "743551",
+      "a": "763362",
+      "b": "764548",
+      "widthMm": 930,
+      "status": "inferred"
+    },
+    {
+      "id": "743769",
+      "a": "764138",
+      "b": "764548",
+      "widthMm": 930,
+      "status": "inferred"
+    },
+    {
+      "id": "745813",
+      "a": "762952",
+      "b": "764548",
+      "widthMm": 680,
+      "status": "inferred"
+    },
+    {
+      "id": "746031",
+      "a": "764548",
+      "b": "764980",
+      "widthMm": 930,
+      "status": "inferred"
+    },
+    {
+      "id": "747053",
+      "a": "764548",
+      "b": "765368",
+      "widthMm": 930,
+      "status": "inferred"
+    },
+    {
+      "id": "747902",
+      "a": "762176",
+      "b": "759782",
+      "widthMm": 930,
+      "status": "inferred"
+    },
+    {
+      "id": "748120",
+      "a": "759782",
+      "b": "760170",
+      "widthMm": 930,
+      "status": "inferred"
+    },
+    {
+      "id": "748609",
+      "a": "759328",
+      "b": "759782",
+      "widthMm": 930,
+      "status": "inferred"
+    },
+    {
+      "id": "750364",
+      "a": "760968",
+      "b": "761400",
+      "widthMm": 930,
+      "status": "inferred"
+    },
+    {
+      "id": "750853",
+      "a": "759782",
+      "b": "760580",
+      "widthMm": 930,
+      "status": "inferred"
+    },
+    {
+      "id": "771010",
+      "a": "759782",
+      "b": "761788",
+      "widthMm": 930,
+      "status": "inferred"
+    },
+    {
+      "id": "881888",
+      "a": "947711",
+      "b": "906198",
+      "widthMm": 930,
+      "status": "inferred"
+    },
+    {
+      "id": "883825",
+      "a": "946913",
+      "b": "947711",
+      "widthMm": 930,
+      "status": "inferred"
+    },
+    {
+      "id": "884540",
+      "a": "946525",
+      "b": "947711",
+      "widthMm": 930,
+      "status": "inferred"
+    },
+    {
+      "id": "884758",
+      "a": "947301",
+      "b": "947711",
+      "widthMm": 930,
+      "status": "inferred"
+    },
+    {
+      "id": "886884",
+      "a": "946115",
+      "b": "947711",
+      "widthMm": 680,
+      "status": "inferred"
+    },
+    {
+      "id": "887102",
+      "a": "947711",
+      "b": "948278",
+      "widthMm": 930,
+      "status": "inferred"
+    },
+    {
+      "id": "888124",
+      "a": "947711",
+      "b": "949082",
+      "widthMm": 930,
+      "status": "inferred"
+    },
+    {
+      "id": "894756",
+      "a": "945330",
+      "b": "907072",
+      "widthMm": 930,
+      "status": "inferred"
+    },
+    {
+      "id": "897508",
+      "a": "907072",
+      "b": "907618",
+      "widthMm": 930,
+      "status": "inferred"
+    },
+    {
+      "id": "897997",
+      "a": "906598",
+      "b": "907072",
+      "widthMm": 930,
+      "status": "inferred"
+    },
+    {
+      "id": "901126",
+      "a": "945727",
+      "b": "907072",
+      "widthMm": 630,
+      "status": "inferred"
+    },
+    {
+      "id": "902150",
+      "a": "926406",
+      "b": "927046",
+      "widthMm": 930,
+      "status": "inferred"
+    },
+    {
+      "id": "902639",
+      "a": "907072",
+      "b": "908482",
+      "widthMm": 930,
+      "status": "inferred"
+    },
+    {
+      "id": "978497",
+      "a": "907072",
+      "b": "944942",
+      "widthMm": 930,
+      "status": "inferred"
+    }
+  ]
+}
