@@ -1,381 +1,102 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Aetherion · Floorplan Engine</title>
-<style>
-*{box-sizing:border-box}body{margin:auto;max-width:1120px;padding:4vw;background:#f4f4ee;color:#173833;font:16px system-ui}
-header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-header,small,footer{font: bold 12px monospace;letter-spacing:1px}
-header{border-bottom:1px solid #becdc5;padding-bottom:20px}
-h1{font-size:clamp(34px,5vw,64px);letter-spacing:-.055em;margin:36px 0 20px}
-main{display:grid;grid-template-columns:2.3fr 1fr;gap:16px;margin:18px 0}
-article,aside{border-radius:20px;padding:22px}
-article{background:#103833;background-image:radial-gradient(#ffffff20 1px,transparent 1px);background-size:14px 14px;color:white}
-aside{background:white;display:flex;flex-direction:column;gap:16px}
-button,select{font:inherit;color:inherit;border:1px solid #b7c8bf;border-radius:10px;background:white;padding:10px;cursor:pointer}
-button[aria-pressed=true]{background:#173833;color:white}
-nav{display:flex;flex-wrap:wrap;gap:6px}
-select{width:100%;margin-top:5px}
-input{accent-color:#17765c;width:18px;height:18px;vertical-align:middle}
-svg{width:100%;display:block;margin:18px auto}
-output{display:block;background:#dcf6e8;padding:15px;border-radius:12px;line-height:1.6;overflow-wrap:anywhere}
-output.warn{background:#ffe2d8}footer{letter-spacing:0;color:#58716d}
-@media(max-width:740px){main{grid-template-columns:1fr}article{padding:12px}button{font-size:14px}aside{gap:10px}}
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Find the door that blocks the way · Floorplan Engine</title>
+<meta name="description" content="Trace a floor plan or start with the sample, see who can reach which room, and which door to widen. Everything stays in your browser.">
+<link rel="stylesheet" href="lab.css">
+<link rel="stylesheet" href="plan.css">
+</head>
+<body>
+<header class="mast"></header>
+<main>
+<h1 id="title" data-ko="길을 막는 문 찾기" data-ja="道をふさぐドアを見つける">Find the door that blocks the way</h1>
+<p class="lead" id="lead" data-ko="도면에서 누가 어디까지 갈 수 있는지, 어느 문을 넓혀야 하는지 봅니다. 내 도면은 사진 위에 따라 그리면 됩니다." data-ja="図面の上で、だれがどこまで行けるか、どのドアを広げるべきかを調べます。自分の図面は、写真の上からなぞって描けます。">See who can get where on a floor plan, and which door to widen. Trace your own plan over a picture of it.</p>
 
-.endpoints{display:grid;grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr);align-items:end;gap:6px}
-#swap{font-size:23px;padding:0}
-button,select,.toggle{min-height:44px}
-.toggle{display:flex;align-items:center;gap:6px;cursor:pointer}
-button:hover{border-color:#17765c}
-:focus-visible{outline:3px solid #188777;outline-offset:2px}
-aside{min-width:0}
-main{grid-template-columns:minmax(0,1fr) 320px}
-article{display:flex;flex-direction:column;justify-content:space-between}
-output b{display:block;font-size:19px}
-.issue{margin-top:8px;padding-top:8px;border-top:1px solid #ba735c;color:#74331e;font-size:14px}
-@media(max-width:900px){
-main{grid-template-columns:1fr;margin:12px 0;gap:12px}
-header{padding-bottom:12px}h1{margin:18px 0 12px}
-aside{padding:14px;gap:6px}
-svg{margin:10px auto}
-nav{display:grid;grid-template-columns:repeat(6,1fr)}
-nav button{grid-column:span 2;padding:4px;font-size:clamp(12px,3.5vw,16px)}
-nav button:nth-child(n+4){grid-column:span 3}
-article .row{font-size:13px;gap:4px}
-svg text{font-size:24px}svg text:nth-of-type(even){font-size:18px}
-output{padding:10px;font-size:15px}
-}
-.limits{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:14px}.limits select{font-size:16px}
-#trial{width:100%;min-width:0;height:44px;padding:10px;border:1px solid #b7c8bf;border-radius:10px;font:inherit;color:inherit}
-.compareInput{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:5px}
-#comparison:empty{display:none}
-#comparison output{font-size:14px;line-height:1.4;padding:10px}
+<div class="card" id="bar">
+  <label class="field"><span data-ko="도면" data-ja="図面">Plan</span><select id="plan"></select></label>
+  <button type="button" id="mine" class="primary" data-ko="내 도면으로 하기" data-ja="自分の図面を使う">Use my own plan</button>
+  <span class="group push">
+    <button type="button" class="square" id="undo" data-icon="undo" data-label="되돌리기|Undo|元に戻す"></button>
+    <button type="button" class="square" id="redo" data-icon="redo" data-label="다시 하기|Redo|やり直す"></button>
+  </span>
+  <button type="button" id="save" data-ko="저장" data-ja="保存">Save</button>
+  <button type="button" id="share" data-ko="방문자용 링크" data-ja="来客用リンク">Link for visitors</button>
+  <p class="message" id="note" role="status" hidden></p>
+</div>
 
-[hidden],body:not([data-view="inspector"]) :is(#cases,details,.toggle,.trialField,#comparison),
-body[data-view="admin"] :is(.endpoints,aside>.limits,#result){display:none!important}
-body{background:#f2f7f6}
-h1{margin:20px 0 8px;font-size:clamp(30px,4vw,48px)}
-.roles{display:flex;gap:4px;background:#dfece8;border-radius:14px;padding:4px}
-.roles button{flex:1;background:transparent;border:0;font-weight:600}
-.roles button[aria-pressed=true]{background:white;color:#105249;box-shadow:0 2px 5px #10383318}
-.intro{color:#48655f;font-size:14px;margin:12px 0}
-body[data-view="visitor"] #result:not(.warn) .issue{color:#225447;border-color:#96ccaf}
-aside{box-shadow:0 4px 20px #124d4210}
-#choices{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-#choices button{font-size:14px;white-space:pre-line;line-height:1.5}
-#repair{line-height:1.5}
-#repair h2{font-size:21px;margin:10px 0}
-#repair button{width:100%;background:#126552;color:white;font-weight:600;margin-top:14px}
-#repair output{margin:12px 0}
-#repair p{font-size:14px}
-@media(max-width:600px){
-.roles button{font-size:14px;padding:6px}
-.roles{width:100%}
-#cases button{grid-column:span 3}
-}
-</style><link rel="stylesheet" href="roles.css">
-<header><span>◩ AETHERION</span><span>SYNTHETIC PLAN / 01</span></header>
-<div class="row"><h1>Floorplan Engine</h1>
-<div class="roles" role="group" aria-label="Demo view">
-<button id="inspector">Inspector</button><button id="visitor">Visitor</button><button id="admin">Admin</button>
-</div></div>
-<p class="intro">Synthetic data · Local preview only · No live building connection</p>
-<nav id="cases"></nav>
-<main><article>
-<div class="row"><small>LEVEL 01</small><small id="stats"></small></div>
-<p id="invalid" role="alert" hidden></p>
-<svg viewBox="0 0 580 340" role="img" aria-label="Room graph with highlighted route and faults" id="map"></svg>
-<div id="markers" style="text-align:center;font-size:14px;margin-bottom:8px" hidden></div>
-<div class="row"><span style="color:#85fbd2">━ Route</span><span>○ Door</span><span style="color:#ffcd64">◆ Step</span><span style="color:#ff9984">◎ Fault</span><span style="color:#ffcd64">× Excluded</span></div>
-</article>
-<aside><small id="heading">ROUTE INSPECTOR</small>
-<section id="repair" hidden>
-<h2>Studio – Gallery</h2>
-<p>Door D02 starts 12 drawing units east of the shared wall. The coral ring marks the original position.</p>
-<div>Original (392, 95) → Wall (380, 95)</div>
-<output id="change" aria-live="polite"></output>
-<small>STUDIO TO LAB · STEPS ALLOWED</small>
-<p id="impact"></p>
-<button id="fix">Move door to wall</button>
-<p>Edits stay in this preview until reload.</p>
-</section>
-<div class="endpoints"><label>From<select id="src"></select></label>
-<button id="swap" aria-label="Swap start and destination">⇄</button><label>To<select id="dst"></select></label>
+<div class="work">
+  <section class="card board" data-label="도면|Floor plan|図面">
+    <div class="row tools">
+      <div class="choices" id="tools" role="group" data-label="도구|Tools|ツール">
+        <button type="button" data-tool="pick" data-ko="선택" data-ja="選ぶ">Select</button>
+        <button type="button" data-tool="room" data-ko="방" data-ja="部屋">Room</button>
+        <button type="button" data-tool="door" data-ko="문" data-ja="ドア">Door</button>
+        <button type="button" data-tool="block" data-ko="가구" data-ja="家具">Furniture</button>
+      </div>
+      <span class="group push">
+        <button type="button" class="square" id="closer" data-icon="plus" data-label="크게|Zoom in|拡大"></button>
+        <button type="button" class="square" id="farther" data-icon="minus" data-label="작게|Zoom out|縮小"></button>
+      </span>
+    </div>
+    <svg id="map" tabindex="0" role="application"></svg>
+  </section>
+  <section class="card item" id="item" data-label="고른 것|Selected item|選んだもの"></section>
+  <section class="card trip" data-label="가는 길|The way|行き方">
+    <div class="ends">
+      <label class="field"><span data-ko="출발" data-ja="出発">From</span><select id="src"></select></label>
+      <button type="button" class="square" id="swap" data-icon="swap" data-label="출발과 도착 바꾸기|Swap start and destination|出発と到着を入れ替える"></button>
+      <label class="field"><span data-ko="도착" data-ja="到着">To</span><select id="dst"></select></label>
+    </div>
+    <div id="answer" role="status"></div>
+    <div id="who" role="group" data-label="누가 가나요|Who is going|だれが行くか"></div>
+    <div class="limits" id="limits">
+      <label class="wide" for="width"><span data-ko="지나갈 폭" data-ja="通る幅">Width to get through</span></label>
+      <span class="entry"><input id="width" type="number" min="0" step="any" inputmode="decimal"> m</span>
+      <div class="strip wide"><div id="steps"></div><input type="range" id="slide" min="500" max="1400" step="10" data-label="지나갈 폭|Width to get through|通る幅"></div>
+      <label for="turn" data-ko="회전 공간" data-ja="回転スペース">Turning circle</label>
+      <span class="entry"><input id="turn" type="number" min="0" step="any" inputmode="decimal"> m</span>
+      <label for="slope" data-ko="가장 급한 경사" data-ja="最大の勾配">Steepest slope</label>
+      <span class="entry"><input id="slope" type="number" min="0" step="any" inputmode="decimal"> %</span>
+      <label class="check wide"><input type="checkbox" id="flat"> <span data-ko="단차가 있는 문은 못 지나감" data-ja="段差のあるドアは通れない">Cannot pass doors with a step</span></label>
+    </div>
+    <details id="closures"><summary data-ko="문 하나가 닫히면" data-ja="ドアが1つ閉まったら">If one door closes</summary><ul></ul></details>
+  </section>
+  <section class="card fixes">
+    <div class="row"><h2 data-ko="고칠 곳" data-ja="直すところ">What to fix</h2><button type="button" id="all" class="push" data-ko="모두 고쳐 보기" data-ja="全部直してみる">Try all</button></div>
+    <ol id="fixes"></ol>
+  </section>
+  <div class="legend" id="legend">
+    <span><i class="line" style="background:var(--blue)"></i><b data-ko="길" data-ja="経路">Way</b></span>
+    <span><i class="dot" style="background:var(--bad)"></i><b data-ko="막는 문" data-ja="通れないドア">Door that stops</b></span>
+    <span><i class="dot" style="background:var(--warm)"></i><b data-ko="폭 기록 없음" data-ja="幅の記録なし">Width not recorded</b></span>
+    <span><i class="shut"></i><b data-ko="갈 수 없는 방" data-ja="行けない部屋">Room out of reach</b></span>
+    <span><i style="background:var(--block)"></i><b data-ko="가구" data-ja="家具">Furniture</b></span>
+  </div>
 </div>
-<div id="choices" role="group" aria-label="Route shown on map" hidden>
-<button id="standard"></button><button id="accessible"></button>
-</div><label class="toggle"><input type="checkbox" id="flat" checked> Step-free only</label>
-<div class="limits">
-<label>Min width (mm)<select id="widthLimit"><option value="">Off</option><option>850</option><option>900</option><option>1000</option><option>1050</option></select></label>
-<label>Max slope (%)<select id="slopeLimit"><option value="">Off</option><option>3</option><option>4</option><option>6</option><option>8</option></select></label>
-<label>Turn Ø (mm)<select id="turn"><option value="">Off</option><option>1300</option><option>1500</option><option>1700</option><option>1800</option></select></label>
-<label>Obstacle<select id="obstacle"><option>Off</option><option>Lounge</option></select></label>
-</div>
-<div class="trialField"><label for="trial">Compare width (mm)</label>
-<div class="compareInput"><input type="number" id="trial" min="1" step="1" inputmode="numeric" placeholder="Off">
-<button id="clearTrial">Clear</button></div></div>
-<div class="limits" id="comparison" aria-live="polite"></div>
-<output id="result" aria-live="polite"></output></aside></main>
-<details style="margin:16px 0">
-<summary style="cursor:pointer">Shared wall experiment · synthetic millimetres</summary>
-<p>Separate two-room test. The door stays at (1000, 500). Only the east room moves. One drawing unit equals 1 mm here.</p>
-<label>East room offset (mm)<select id="shift"><option>0</option><option>+0.1</option><option>+1</option><option>+5</option><option>-0.1</option><option>-1</option><option>-5</option></select></label>
-<output id="wallResult" aria-live="polite"></output>
-</details>
-<details id="fleet" style="margin:16px 0">
-<summary style="cursor:pointer;padding:12px 0">Compare robot routes</summary>
-<p>Synthetic profiles use the selected rooms, plan and obstacle. Each replaces the inspector limits. Backup routes share no doors with the primary route.</p>
-<div id="robots" aria-live="polite"></div>
-</details>
-<footer><span>Shortest route by door count</span><span>Synthetic limits · No compliance assessment</span></footer>
+<footer>
+  <p data-ko="예시 도면은 이 저장소에서 만든 가상의 의원입니다. 폭·회전 공간·경사 기준은 예시이며 법정 기준이나 현장 실측, 접근성 적합 판정이 아닙니다." data-ja="サンプルは、このリポジトリで作成した架空の診療所です。幅・回転スペース・勾配の条件は例であり、法令の基準、現地の実測、バリアフリー適合の判定ではありません。">The sample is a made-up clinic drawn for this project. Widths, turning circles and slopes are example limits, not a standard, a site survey or an accessibility certificate.</p>
+  <p data-ko="길은 문에서 문까지 가구를 돌아 가장 짧게 이은 선입니다. 방은 직사각형만 그릴 수 있습니다. 도면과 사진은 이 브라우저 안에서만 읽고 어디에도 보내지 않습니다." data-ja="経路は、ドアからドアへ家具をよけて結んだ最短の線です。部屋は長方形だけ描けます。図面と写真はこのブラウザ内だけで読み取り、どこにも送信しません。">A way is the shortest line from door to door around the furniture. Rooms are rectangles. Plans and pictures are read inside this browser and sent nowhere.</p>
+</footer>
+</main>
+
+<dialog id="begin" aria-labelledby="beginTitle">
+  <h2 id="beginTitle" data-ko="내 도면으로 시작하기" data-ja="自分の図面で始める">Start with my own plan</h2>
+  <button type="button" id="byPicture"><b data-ko="사진 위에 따라 그리기" data-ja="写真の上からなぞる">Trace a picture</b><small data-ko="평면도 사진, 스캔, 화면 캡처 (PNG, JPG)" data-ja="平面図の写真、スキャン、スクリーンショット（PNG、JPG）">A photo, scan or screenshot of the plan (PNG, JPG)</small></button>
+  <button type="button" id="byHand"><b data-ko="빈 종이에 그리기" data-ja="白紙に描く">Draw on an empty sheet</b><small data-ko="20 × 14 m 종이에서 시작" data-ja="20 × 14 m の用紙から">Starts with 20 × 14 m</small></button>
+  <button type="button" id="byFile"><b data-ko="저장한 도면 열기" data-ja="保存した図面を開く">Open a saved plan</b><small data-ko="이 화면에서 저장한 JSON 파일" data-ja="この画面で保存したJSONファイル">The JSON file saved on this page</small></button>
+  <p class="note" data-ko="캡처한 그림은 이 화면에 바로 붙여넣거나(Ctrl+V) 끌어다 놓아도 됩니다. PDF는 화면 캡처로 넣어 주세요." data-ja="スクリーンショットは、この画面に貼り付け（Ctrl+V）またはドラッグでも開けます。PDFはスクリーンショットにしてください。">You can also paste a screenshot here (Ctrl+V) or drop a file on the page. For a PDF, take a screenshot.</p>
+  <button type="button" class="quiet" id="notNow" data-ko="닫기" data-ja="閉じる">Close</button>
+</dialog>
+<input type="file" id="file" accept=".json,application/json,image/*" hidden>
+<script src="words.js"></script>
+<script src="shell.js"></script>
 <script src="engine.js"></script>
-<script>
-const el=id=>document.getElementById(id)
-let mode='ok',view='inspector',fixed=false,stepFree=true
-for(const id of ['inspector','visitor','admin']){
-  el(id).onclick=()=>{view=id;draw()}
-}
-el('fix').onclick=()=>{fixed=!fixed;draw()}
-el('standard').onclick=()=>{stepFree=false;draw()}
-el('accessible').onclick=()=>{stepFree=true;draw()}
-function renderRepair(before,after){
-  const state=el('change')
-  state.className=fixed?'':'warn'
-  state.textContent=fixed?'Aligned at (380, 95) · '+after.errors.length+' faults':'Off shared wall · '+before.errors.length+' fault'
-  el('impact').textContent='Before · '+before.path.length+' crossings → '+(fixed?'After':'Preview')+' · '+after.path.length+' crossings'
-  el('fix').textContent=fixed?'Undo door move':'Move door to wall'
-}
-for(const [id,label] of Object.entries({ok:'Baseline',cut:'Disconnected',repeat:'Duplicate door',step:'Steps only',offset:'Misaligned',names:'Duplicate name',overlap:'Overlap',coords:'Invalid coordinates'})){
-  const button=document.createElement('button')
-  button.textContent=label
-  button.id=id
-  button.onclick=()=>{mode=id;draw()}
-  el('cases').append(button)
-}
-for(const id of ['src','dst']){
-  for(const r of sample().rooms) el(id).add(new Option(r.name,r.name))
-  el(id).value=id==='src'?'Studio':'Lab'
-}
-el('swap').onclick=()=>{
-  const from=el('src').value
-  el('src').value=el('dst').value
-  el('dst').value=from
-  draw()
-}
-function inspectWall(){
-  const rooms=[{name:'West',x:0,y:0,w:1000,h:1000},
-    {name:'East',x:1000+Number(el('shift').value),y:0,w:1000,h:1000}]
-  const out=el('wallResult')
-  out.className='warn'
-  try{
-    const report=analyze({rooms,doors:[{x:1000,y:500}],mmPerUnit:1},'West','East',false)
-    if(report.path) out.className=''
-    out.textContent=report.path?'Shared wall · 1 crossing':'No route · '+(report.errors[0].gap||report.errors[0].reason)
-  }catch(error){
-    if(!(error instanceof PlanError)) throw error
-    out.textContent='Plan rejected · '+error.message
-  }
-}
-inspectWall()
-document.onchange=event=>event.target===el('shift')?inspectWall():draw()
-el('trial').oninput=draw
-el('clearTrial').onclick=()=>{
-  el('trial').value=''
-  draw()
-}
-function shortfallText(item){
-  return item.label+' · '+item.mm+' mm short'
-}
-function compareWidths(current,report,routeAt){
-  const input=el('trial'),panel=el('comparison')
-  if(!input.validity.valid){
-    panel.textContent='Enter a positive whole number in mm.'
-    return
-  }
-  if(!input.value) return
-  const trial=input.valueAsNumber
-  for(const [title,width,result] of [['Current',current,report],['Trial',trial,routeAt(trial)]]){
-    const card=document.createElement('output')
-    const heading=document.createElement('strong')
-    heading.textContent=title+' · '+(width===undefined?'Off':width+' mm')
-    const count=result.path?.length
-    const status=result.path?'Pass · '+count+(count===1?' crossing':' crossings'):'No route'
-    card.append(heading,document.createElement('br'),status)
-    if(!result.path) card.className='warn'
-    if(result.bottleneck) card.append(document.createElement('br'),'Peak gap · '+result.bottleneck.mm+' mm')
-    if(title==='Trial'&&result.bottleneck){
-      for(const item of result.bottleneck.locations)
-        card.append(document.createElement('br'),shortfallText(item))
-    }
-    panel.append(card)
-  }
-}
-function compareRobots(plan,start,end,obstaclesOn){
-  const profiles=[
-    {name:'Compact',widthMm:750,sideGapMm:50,turnMm:1300,maxSlopePct:8,allowSteps:true},
-    {name:'Cart',widthMm:800,sideGapMm:50,turnMm:1500,maxSlopePct:6,allowSteps:false},
-    {name:'Carrier',widthMm:920,sideGapMm:50,turnMm:1700,maxSlopePct:4,allowSteps:false}
-  ]
-  for(const profile of profiles){
-    const r=robotRoutes(plan,start,end,profile,obstaclesOn)
-    const card=document.createElement('output')
-    card.style.cssText='margin:8px 0;white-space:pre-line'
-    if(!r.path) card.className='warn'
-    const route=path=>[start,...path.map(e=>e.to)].join(' → ')
-    const lines=[profile.name+' · '+profile.widthMm+' mm + 2 × '+profile.sideGapMm+' mm = '+r.minWidthMm+' mm required',
-      'Turn Ø '+profile.turnMm+' mm · slope ≤ '+profile.maxSlopePct+'% · '+(profile.allowSteps?'steps allowed':'step-free')]
-    if(r.path){
-      lines.push((r.detour?'Detour +'+r.detour:'Primary')+' · '+route(r.path))
-      if(r.path.length) lines.push('Backup · '+(r.backup?route(r.backup):'No door-disjoint route'))
-    }else{
-      lines.push('No route under this profile')
-      if(r.bottleneck) lines.push('Minimum peak shortfall · '+r.bottleneck.mm+' mm')
-    }
-    card.textContent=lines.join('\n')
-    el('robots').append(card)
-    if(r.closures.length){
-      const label=document.createElement('label')
-      label.textContent=profile.name+' · simulate one blocked door'
-      const selector=document.createElement('select')
-      selector.add(new Option('All doors open',''))
-      r.closures.forEach(({from,to,d},i)=>selector.add(new Option(from+' → '+to+' ('+d.x+', '+d.y+')',i)))
-      const response=document.createElement('p')
-      response.setAttribute('role','status')
-      selector.onchange=event=>{
-        event.stopPropagation()
-        const check=r.closures[selector.value]
-        if(!check) response.textContent=''
-        else if(check.path) response.textContent='Reroute (+'+(check.path.length-r.path.length)+') · '+route(check.path)
-        else response.textContent=check.connected?'No route within robot limits':'No route · disconnected'
-      }
-      label.append(selector)
-      el('robots').append(label,response)
-    }
-  }
-}
-function draw(){
-  for(const b of el('cases').children)b.setAttribute('aria-pressed',b.id===mode)
-  document.body.dataset.view=view
-  const admin=view==='admin',visitor=view==='visitor'
-  for(const id of ['inspector','visitor','admin']) el(id)?.setAttribute('aria-pressed',view===id)
-  el('heading').textContent=admin?'DOOR REVIEW / D02':visitor?'COMPARE ROUTES':'ROUTE INSPECTOR'
-  el('repair').hidden=!admin
-  el('choices').hidden=!visitor
-  const plan=sample(admin?'offset':visitor?'ok':mode)
-  const a=admin?'Studio':el('src').value,b=admin?'Lab':el('dst').value
-  const limit=id=>el(id).value===''?undefined:Number(el(id).value)
-  const minWidthMm=limit('widthLimit'),maxSlopePct=limit('slopeLimit')
-  const minTurnMm=limit('turn'),obstaclesOn=!admin&&el('obstacle').value==='Lounge'
-  const constrained=obstaclesOn||minTurnMm!==undefined||minWidthMm!==undefined||maxSlopePct!==undefined
-  const routeAt=(width,flat=el('flat').checked)=>analyze(plan,a,b,flat,{minWidthMm:width,maxSlopePct,minTurnMm,obstaclesOn})
-  el('robots').textContent='Route comparison unavailable for invalid plans.'
-  el('comparison').replaceChildren()
-  let report
-  el('invalid').hidden=true
-  try{
-    if(admin){
-      const before=analyze(plan,a,b,false)
-      const corrected=sample('offset')
-      corrected.doors[1].x=corrected.rooms[2].x
-      const after=analyze(corrected,a,b,false)
-      renderRepair(before,after)
-      report=fixed?after:before
-    }else if(visitor){
-      for(const [id,flat,label] of [['standard',false,'Steps allowed'],['accessible',true,'Step-free']]){
-        const option=routeAt(minWidthMm,flat)
-        const n=option.path?.length
-        el(id).textContent=label+'\n'+(option.path?n+(n===1?' crossing':' crossings'):'No route')
-        el(id).setAttribute('aria-pressed',stepFree===flat)
-        if(stepFree===flat) report=option
-      }
-    }else{
-      report=routeAt(minWidthMm)
-      el('robots').replaceChildren()
-      compareRobots(plan,a,b,obstaclesOn)
-      compareWidths(minWidthMm,report,routeAt)
-    }
-  }catch(error){
-    if(!(error instanceof PlanError)) throw error
-    el('invalid').textContent=error.message
-    el('invalid').hidden=false
-    el('map').replaceChildren()
-    el('map').setAttribute('aria-label','Invalid plan')
-    el('map').style.display='none'
-    el('markers').hidden=true
-    el('stats').textContent='PLAN REJECTED'
-    el('result').className='warn'
-    el('result').textContent='Routing paused. Select Baseline to restore the sample.'
-    return
-  }
-  el('map').style.display=''
-  const {turns,baseline,edges,path,errors,isolated,blocked,exclusions}=report
-  const center=name=>{
-    const r=plan.rooms.find(r=>r.name===name)
-    return [r.x+90,r.y+75]
-  }
-  const points=[center(a)]
-  for(const {to,d} of path||[])points.push([d.x,d.y],center(to))
-  let svg=''
-  for(const r of plan.rooms){
-    const bad=isolated.includes(r),limited=blocked.includes(r)
-    const [x,y]=center(r.name)
-    const above=points.some(([px,py])=>px===x&&py===r.y)
-    const below=points.some(([px,py])=>px===x&&py===r.y+r.h)
-    const nameY=above?y+34:y-26
-    const tagY=above?y+59:below?y-52:y+44
-    const endpoint=r.name===a&&a===b?'BOTH':r.name===a?'FROM':r.name===b?'TO':''
-    const tag=[endpoint,bad?'ISOLATED':limited?'BLOCKED':''].filter(Boolean).join(' · ')
-    svg+='<rect x="'+r.x+'" y="'+r.y+'" width="180" height="150" fill="'+(bad?'#753932':limited?'#67512c':'#204b46')+'" stroke="'+(bad?'#ff9984':'#a2bab0')+'" stroke-width="3"/>'
-    svg+='<text text-anchor="middle" x="'+x+'" y="'+nameY+'" fill="white" font-size="21">'+r.name+'</text><text text-anchor="middle" x="'+x+'" y="'+tagY+'" fill="#fff" font-size="15">'+tag+'</text>'
-  }
-  const dot=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'" stroke="#103833" stroke-width="3"/>'
-  if(path)svg+='<polyline points="'+points.join(' ')+'" fill="none" stroke="#85fbd2" stroke-width="7" stroke-linejoin="round"/>'
-  for(const r of turns){
-    const [x,y]=center(r.name)
-    svg+='<circle class="turn" cx="'+x+'" cy="'+y+'" r="20" fill="none" stroke="#ffcd64" stroke-width="4" stroke-dasharray="7 4"/>'
-  }
-  if(obstaclesOn) for(const o of plan.obstacles){
-    svg+='<rect class="obstacle" x="'+o.x+'" y="'+o.y+'" width="'+o.w+'" height="'+o.h+'" rx="3" fill="#ff9984" stroke="#103833" stroke-width="3"/>'
-  }
-  for(const {d:{x,y,step}} of edges)svg+=step?'<rect x="-10" y="-10" width="20" height="20" transform="translate('+x+' '+y+') rotate(45)" fill="#ffcd64"/>':dot(x,y,9,'white')
-  for(const {x,y,step} of exclusions.keys()){
-    // Keep the step diamond visible beneath the exclusion marker.
-    const offset=step?21:0
-    svg+='<g class="excluded" transform="translate('+(x+offset)+' '+y+')"><circle r="14" fill="#103833" stroke="#ffcd64" stroke-width="2"/><path d="M-7 -7L7 7M-7 7L7 -7" stroke="#ffcd64" stroke-width="4"/></g>'
-  }
-  for(const {x,y} of errors)svg+='<circle cx="'+x+'" cy="'+y+'" r="17" fill="none" stroke="#ff9984" stroke-width="6"/>'
-  if(admin&&fixed) svg+='<circle cx="392" cy="95" r="17" fill="none" stroke="#ff9984" stroke-dasharray="4 4" stroke-width="3"/><circle cx="380" cy="95" r="12" fill="none" stroke="#85fbd2" stroke-width="4"/>'
-  svg+=dot(...center(a),11,'#85fbd2')+dot(...center(b),11,'#85fbd2')
-  const markers=el('markers')
-  markers.hidden=!turns.size&&!obstaclesOn
-  markers.innerHTML=[turns.size?'<span style="color:#ffcd64">◌ Tight turn</span>':'',obstaclesOn?'<span style="color:#ff9984">■ Obstacle</span>':''].filter(Boolean).join(' &nbsp; ')
-  el('map').innerHTML=svg
-  el('map').setAttribute('aria-label',a+' to '+b+(path?', '+path.length+' crossings':', no route'))
-  el('stats').textContent=plan.rooms.length+' ROOMS / '+edges.length+' EDGES'
-  const notes=[...errors.map(e=>e.reason+' ('+e.x+', '+e.y+')'),...isolated.map(r=>r.name+' disconnected from '+a),...blocked.map(r=>r.name+(constrained?' blocked by filters':' requires steps'))]
-  for(const r of turns) notes.push('◌ '+r.name+' turn · '+r.turnMm+' mm < '+minTurnMm+' mm')
-  for(const edge of edges){
-    const reasons=exclusions.get(edge.d)
-    if(reasons&&(constrained||reasons.some(reason=>reason!=='steps')))
-      notes.push(edge.a+' – '+edge.b+' · '+reasons.join(', '))
-  }
-  if(path&&path.length>baseline.length)
-    notes.unshift('Detour · +'+(path.length-baseline.length)+' crossings vs unfiltered')
-  el('result').className=notes.length&&!(visitor&&path)?'warn':''
-  el('result').innerHTML=(path?'<b>'+path.length+' '+(path.length===1?'crossing':'crossings')+'</b>'+[a,...path.map(p=>p.to)].join(' → '):'<b>No route'+(blocked.some(r=>r.name===b)?(constrained?' with these filters':' without steps'):'')+'</b>')+notes.map(n=>'<div class="issue">'+n+'</div>').join('')
-  if(report.bottleneck){
-    const {mm,locations}=report.bottleneck
-    const detail=document.createElement('div')
-    detail.className='issue bottleneck'
-    detail.style.whiteSpace='pre-line'
-    detail.textContent=['Minimum peak shortfall · '+mm+' mm',
-      ...locations.map(shortfallText)].join('\n')
-    el('result').querySelector('b').after(detail)
-  }
-  for(const issue of errors) if(issue.gap){
-    const detail=document.createElement('div')
-    detail.className='issue'
-    detail.textContent=issue.gap
-    el('result').append(detail)
-  }
-}
-</script><script src="roles.js"></script></html>
+<script src="plans.js"></script>
+<script src="wording.js"></script>
+<script src="sheet.js"></script>
+<script src="editor.js"></script>
+<script src="roles.js"></script>
+</body>
+</html>
