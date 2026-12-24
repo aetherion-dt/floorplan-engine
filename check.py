@@ -406,11 +406,13 @@ def opening(browser):
             p.goto('http://127.0.0.1:%d/%s?lang=en' % (server.server_port, path), wait_until='commit')
             p.wait_for_function('getComputedStyle(document.body).opacity === "1"')
             assert p.is_visible('h1') and p.is_visible('.lead') and p.is_visible('#language')
-            early = p.locator('main :is(button, select, input, svg)').evaluate_all('all => all.filter(n => getComputedStyle(n).visibility === "visible").map(n => n.id)')
+            early = p.locator('main :is(button, select, input, svg)').evaluate_all('all => all.filter(n => n.checkVisibility({checkOpacity: true, checkVisibilityCSS: true})).map(n => n.id || n.tagName)')
             assert not early, path + ': there before the scripts: ' + str(early)
             held.pop().continue_()
             p.wait_for_selector('#answer .big')
             assert p.is_visible('#answer') and p.locator('main button:visible').count() > 5
+            left = p.locator('main *').evaluate_all('all => all.filter(n => n.checkVisibility() && !n.checkVisibility({checkOpacity: true, checkVisibilityCSS: true})).map(n => n.id || n.tagName)')
+            assert not left, path + ': still hidden at the end: ' + str(left)
             context.close()
     finally:
         server.shutdown()
