@@ -198,13 +198,18 @@ function startEditor(first='clinic',traveller='wheelchair'){
     if(!result) return
     const {flat,limits}=current(),{minWidthMm,...rest}=limits,least=500,most=1400
     const share=mm=>(Math.max(least,Math.min(most,mm))-least)/(most-least)*100
-    let left=0
+    let left=0,narrower=0
     const add=(right,text,cls)=>{
       if(right-left<.01) return
       box.append(el('span',{className:cls,textContent:right-left>13?text:'',title:text,style:'left:'+left+'%;width:'+(right-left)+'%'}))
       left=right
     }
-    if(from!==to) for(const {upTo,length} of widthSteps(plan,nameAt(from),nameAt(to),flat,rest)) add(share(upTo),metres(length),'open')
+    if(from!==to) for(const {upTo,length} of widthSteps(plan,nameAt(from),nameAt(to),flat,rest)){
+      // A wider body keeps farther from corners. The row in use shows the way of the chosen width.
+      const mine=result.path&&minWidthMm>narrower&&minWidthMm<=upTo
+      add(share(upTo),metres(mine?result.length:length),'open')
+      narrower=upTo
+    }
     else add(100,'0 m','open')
     // Wider than that nobody knows, as long as a door on the way is not measured.
     const exempt=unrecorded(analyze(plan,nameAt(from),nameAt(to),flat,{...rest,minWidthMm:most}))

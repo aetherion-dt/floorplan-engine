@@ -112,6 +112,12 @@ def limits(browser):
         p.fill('#width', '-3')
         p.keyboard.press('Tab')
         assert p.get_attribute('#width', 'aria-invalid') == 'true'
+        # The strip and the answer name one length for the chosen width.
+        p.select_option('#dst', label='Treatment 1')
+        for width in ('0.6', '0.7', '0.8'):
+            p.fill('#width', width)
+            p.keyboard.press('Tab')
+            assert v.text('#answer .big span') in p.locator('#steps .open').evaluate_all('all => all.map(n => n.title)'), width
 
 
 def drag(browser):
