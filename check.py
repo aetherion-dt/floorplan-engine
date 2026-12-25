@@ -225,6 +225,43 @@ def hand(browser):
         assert p.locator('#src option').all_inner_texts() == ['Office', 'Kitchen']
 
 
+def keys(browser):
+    """A plan without a pointer: Enter places, numbers and arrow keys do the rest."""
+    with Visit(browser, (1280, 720)) as v:
+        p = v.page
+        p.focus('#mine')
+        p.keyboard.press('Enter')
+        p.focus('#byHand')
+        p.keyboard.press('Enter')
+        assert 'press Enter on the drawing' in v.text('#item')
+        for name in ('Hall', 'Office', 'Store'):
+            p.focus('#map')
+            p.keyboard.press('Enter')
+            p.keyboard.type(name)
+            p.keyboard.press('Enter')
+            p.keyboard.press('Escape')
+            p.focus('[data-tool=room]')
+            p.keyboard.press('Enter')
+        assert p.locator('#src option').all_inner_texts() == ['Hall', 'Office', 'Store']
+        p.focus('[data-tool=door]')
+        p.keyboard.press('Enter')
+        for doors in (1, 2, 2):
+            p.focus('#map')
+            p.keyboard.press('Space')
+            assert p.locator('#map circle.door').count() == doors, doors
+        assert 'No wall is left' in v.text('#note')
+        p.keyboard.press('Escape')
+        assert not p.is_visible('#note')
+        p.focus('[data-tool=block]')
+        p.keyboard.press('Enter')
+        p.focus('#map')
+        p.keyboard.press('Enter')
+        assert p.locator('#map .block').count() == 1
+        before = p.locator('#map .block').bounding_box()['x']
+        p.keyboard.press('ArrowRight')
+        assert p.locator('#map .block').bounding_box()['x'] > before
+
+
 def picture(width, height):
     rows = (b'\0' + bytes([235, 235, 235]) * width) * height
     chunk = lambda name, data: struct.pack('>I', len(data)) + name + data + struct.pack('>I', zlib.crc32(name + data))
@@ -688,7 +725,7 @@ def layout(browser):
                             assert path == 'index.html' or p.evaluate(STACKED), name + ': the text moves when a door is widened'
 
 
-parts = [sample, limits, drag, touch, hand, trace, files, link, roles, apartment, record, towers, opening, together, layout]
+parts = [sample, limits, drag, touch, hand, keys, trace, files, link, roles, apartment, record, towers, opening, together, layout]
 if __name__ == '__main__':
     chosen = [f for f in parts if not sys.argv[1:] or f.__name__ in sys.argv[1:]]
     failed = 0

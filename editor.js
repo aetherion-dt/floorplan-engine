@@ -444,7 +444,7 @@ function startEditor(first='clinic',traveller='wheelchair'){
         room:T('방의 한쪽 모서리에서 반대쪽까지 끄세요. 벽 두께의 가운데까지 그리면 이웃한 방과 저절로 붙습니다.','Drag from one corner of a room to the opposite one, up to the middle of its walls. Neighbours snap together.','部屋の角から反対の角までドラッグしてください。壁の中心まで描くと、隣の部屋と自動でつながります。'),
         door:T('두 방 사이의 벽을 누르면 문이 놓입니다.','Press a wall between two rooms to place a door.','2つの部屋の間の壁を押すとドアを置けます。'),
         block:T('길을 좁히는 가구가 있는 자리를 끌어서 그리세요.','Drag where furniture narrows the way.','道を狭める家具の場所をドラッグして描いてください。')
-      }[tool]),...(tool!=='pick'?[el('button',{type:'button',textContent:T('다 그렸어요','Done','描き終わった'),onclick:()=>use(tool==='room'&&plan.doors.length===0?'door':'pick')})]:[]))
+      }[tool]),...(tool!=='pick'?[el('p',{className:'hint keys',textContent:T('키보드: 도면에서 Enter를 누르면 하나가 놓이고, 자리와 크기는 숫자로 넣습니다.','Keyboard: press Enter on the drawing to place one, then type its place and size.','キーボード: 図面でEnterを押すと1つ置かれ、位置と大きさは数字で入れます。')})]:[]),...(tool!=='pick'?[el('button',{type:'button',textContent:T('다 그렸어요','Done','描き終わった'),onclick:()=>use(tool==='room'&&plan.doors.length===0?'door':'pick')})]:[]))
       return
     }
     if(pick.kind==='door'){
@@ -652,6 +652,32 @@ function startEditor(first='clinic',traveller='wheelchair'){
     change(next)
     $('item').querySelector('input')?.focus({preventScroll:true})
   }
+  // Without a pointer: a room beside the newest one, a door in a wall that has
+  // none, furniture in the middle of the newest room. The fields do the rest.
+  function placeOne(){
+    const rooms=plan.rooms.filter(r=>Number.isFinite(r.x+r.y+r.w+r.h)).reverse()
+    if(tool==='room'){
+      const w=4000,h=3000,{x,y,width:vw,height:vh}=map.viewBox.baseVal
+      const spots=rooms.flatMap(r=>[{x:r.x+r.w,y:r.y,w,h:r.h},{x:r.x,y:r.y+r.h,w:r.w,h},{x:r.x-w,y:r.y,w,h:r.h},{x:r.x,y:r.y-h,w:r.w,h}])
+        .filter(s=>!rooms.some(r=>s.x<r.x+r.w&&s.x+s.w>r.x&&s.y<r.y+r.h&&s.y+s.h>r.y))
+      const seen=spots.find(s=>s.x>=x&&s.y>=y&&s.x+s.w<=x+vw&&s.y+s.h<=y+vh)
+      add(seen??spots[0]??{x:1000,y:1000,w,h},true)
+      if(spots.length&&!seen){
+        board.fit(plan,picture)
+        showMap()
+      }
+    }else if(tool==='door'){
+      const on=(a,b,d)=>{const wall=nearestWall([a,b],d);return wall&&wall.distance<1}
+      for(const [i,a] of rooms.entries()) for(const b of rooms.slice(i+1)){
+        const wall=nearestWall([a,b],{x:a.x+a.w/2,y:a.y+a.h/2},(newWidth??900)/2)
+        if(wall&&!plan.doors.some(d=>on(a,b,d))) return addDoor(wall)
+      }
+      say(T('문이 없는 벽이 더 없습니다. 방을 맞붙여 그리면 그 사이에 문을 놓을 수 있습니다.','No wall is left without a door. A door goes between two rooms that touch.','ドアのない壁はもうありません。隣り合う部屋の間にドアを置けます。'))
+    }else if(rooms.length){
+      const r=rooms[0],w=Math.min(800,r.w/2),h=Math.min(600,r.h/2)
+      add({x:Math.round(r.x+(r.w-w)/2),y:Math.round(r.y+(r.h-h)/2),w:Math.round(w),h:Math.round(h)})
+    }
+  }
   const inField=e=>e.target.closest?.('input,select,textarea,dialog')
   map.onkeydown=e=>{
     const step=e.shiftKey?10:100,by={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key]
@@ -667,6 +693,9 @@ function startEditor(first='clinic',traveller='wheelchair'){
         if(wall) Object.assign(d,{x:Math.round(wall.x),y:Math.round(wall.y)})
       }
       change(next)
+    }else if((e.key==='Enter'||e.key===' ')&&['room','door','block'].includes(tool)){
+      e.preventDefault()
+      placeOne()
     }else if(e.key==='Delete'||e.key==='Backspace') pick&&(e.preventDefault(),erase())
     else if(e.key==='Escape') tool==='pick'?choose(null):use('pick')
   }

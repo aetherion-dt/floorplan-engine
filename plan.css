@@ -75,6 +75,7 @@ text.scale{fill:var(--mut)}
 /* What is selected: always the same height, so nothing below moves. */
 .item{display:flex;flex-wrap:wrap;align-items:end;align-content:start;gap:8px 12px;min-height:142px;padding:12px 14px}
 .item .hint{flex:1 1 260px;align-self:center;color:var(--mut)}
+@media (hover:none){.item .keys{display:none}}
 .item .head{display:flex;flex-wrap:wrap;flex:1 0 100%;gap:8px;min-width:0}
 .item .head select{flex:1 1 180px;min-width:0}
 .item label.field input{width:82px}
