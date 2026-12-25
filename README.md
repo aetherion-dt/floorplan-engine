@@ -76,4 +76,4 @@ ENGINE=webkit python3 check.py
 - The clinic, the six-room plans and the 100 floors are made up for this project.
 - `apartment.js`, `ifc-graph.json`, `ifc-augmented.json`, `ifc-evidence.json` and `ifc-snapshot.js` are adapted from the [Schependomlaan model](https://github.com/openBIMstandards/Archive-DataSetSchependomlaan/tree/e6971d897b60f04ea28b4e3f2acf80d05f269197) by ROOT bv, © original owners, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The [notes](ifc-notes.md) list what was changed.
 - No third-party code is included.
-- This repository has no licence of its own yet.
+- Everything else in this repository is under the [MIT licence](LICENSE).
