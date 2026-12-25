@@ -317,8 +317,10 @@ def link(browser):
     with Visit(browser) as v:
         p = v.page
         p.click('#answer .primary')
+        drawing = p.locator('#map').bounding_box()
         p.click('#share')
         p.wait_for_selector('#note a')
+        assert p.locator('#map').bounding_box() == drawing, 'the link pushes the drawing'
         address = p.get_attribute('#note a', 'href')
         assert '?role=guest#plan=' in address and len(address) < 2000, len(address)
     for size in ((390, 844), (1440, 900)):

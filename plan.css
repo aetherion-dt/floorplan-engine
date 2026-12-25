@@ -7,6 +7,7 @@
 #bar .field{display:flex;align-items:center;gap:10px;flex:1 1 210px;max-width:330px}
 #bar .field select{flex:1;min-width:0}
 #note{flex:1 0 100%}
+#note.over{position:fixed;left:12px;right:12px;bottom:12px;z-index:9;max-width:640px;margin:0 auto;box-shadow:0 6px 24px #10264440}
 #note a{font-weight:650}
 #note input{display:block;width:100%;margin-top:6px}
 .work{display:grid;grid-template-columns:minmax(0,1fr) minmax(330px,390px);grid-template-areas:"board trip" "item trip" "legend trip" "fixes trip";grid-template-rows:auto auto auto 1fr;gap:12px 14px;align-items:start}

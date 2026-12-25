@@ -92,8 +92,16 @@ function startEditor(first='clinic',traveller='wheelchair'){
     if(pick&&!items().some(x=>x.kind===pick.kind&&x.i===pick.i)) pick=null
     refresh()
   }
+  // What a press answers lies over the page, so the drawing stays where it is.
+  let pressed=false
+  for(const type of ['pointerdown','keydown']) addEventListener(type,e=>{
+    pressed=true
+    const note=$('note')
+    if(note.classList.contains('over')&&(type==='keydown'?e.key==='Escape':!note.contains(e.target))) note.hidden=true
+  },true)
   function say(text,...more){
     const note=$('note')
+    note.classList.toggle('over',pressed)
     note.hidden=!text
     note.replaceChildren(...(text?[text,...more]:[]))
   }
