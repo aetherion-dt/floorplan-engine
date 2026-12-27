@@ -34,8 +34,7 @@ Open [index.html](index.html) in a browser. There is nothing to install, no serv
 
 **Save** writes one small JSON file in millimetres with the plan and the connections derived from it. Other programs can read or write it: [the plan file](plan-file.md), with [an example](clinic.json). `engine.js` also runs in Node: `const {analyze, inspect, repairPlan} = require('./engine.js')`.
 
-<!-- Once Wayfinding Lab is online: link its name here, and put its address into data-wayfinding at the save button in index.html. -->
-Open the saved file in Wayfinding Lab, a second project, under **Open my plan**: it gives directions step by step and a timetable for robots on the same floor.
+In [Aetherion Wayfinding](https://github.com/aetherion-dt/wayfinding), choose **Open my plan** and select the saved file to get step-by-step directions and a robot schedule for the same floor.
 
 `?plan=` opens an example (`six`, `six-block`, `six-step`, `clinic-offset`, `clinic-repeat`, `clinic-cut`, `clinic-names`, `clinic-overlap`, `clinic-gap`, `clinic-coords`) or the plan of your own that this browser keeps (`own`), `?lang=ko|en|ja` sets the language, and `?role=` opens one job: `desk` (review a plan), `field` (check one door), `owner` (read only), `staff` (a way this browser remembers), `guest` (the visitor page). Roles are views, not permissions.
 
