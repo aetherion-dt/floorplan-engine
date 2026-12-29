@@ -725,7 +725,42 @@ def layout(browser):
                             assert path == 'index.html' or p.evaluate(STACKED), name + ': the text moves when a door is widened'
 
 
-parts = [sample, limits, drag, touch, hand, keys, trace, files, link, roles, apartment, record, towers, opening, together, layout]
+def preview(browser):
+    """Compare one door without changing the trip, even at the 1 mm boundary."""
+    for lang in ('ko', 'en', 'ja'):
+        for size in ((390, 844), (820, 1180), (1440, 900)):
+            touch = size[0] < 1000
+            with Visit(browser, size, query='lang='+lang, touch=touch, reduced_motion='reduce') as v:
+                p = v.page
+                p.set_default_timeout(2500)
+                before = v.text('#answer')
+                button = p.locator('#compareDoor')
+                box = button.bounding_box()
+                assert box['y']+box['height'] <= size[1], (lang, size, box)
+                assert box['height'] >= 44
+                button.focus()
+                button.tap() if touch else p.keyboard.press('Enter')
+                assert p.locator('#trialMap .halo').count() == 1
+                assert '9.6 m' in v.text('#trialStatus')
+                assert p.locator('#trial').evaluate('(d)=>d.scrollWidth<=d.clientWidth && d.scrollHeight<=d.clientHeight')
+                slider = p.locator('#trialWidth')
+                assert slider.get_attribute('aria-label')
+                slider.press('ArrowLeft')
+                assert '0.899 m' in v.text('#trialStatus') and not p.locator('#trialMap .way').count()
+                slider.press('ArrowRight')
+                press = p.tap if touch else p.click
+                press('#narrow')
+                assert '0.89 m' in v.text('#trialStatus') and not p.locator('#trialMap .way').count()
+                press('#widen')
+                assert p.locator('#trialMap .way').count() == 1
+                p.keyboard.press('Escape')
+                assert before == v.text('#answer') and not p.locator('#map .way').count()
+                assert p.evaluate('document.activeElement.id') == 'compareDoor'
+                p.click('#answer .primary')
+                assert not button.is_visible()
+
+
+parts = [preview, sample, limits, drag, touch, hand, keys, trace, files, link, roles, apartment, record, towers, opening, together, layout]
 if __name__ == '__main__':
     chosen = [f for f in parts if not sys.argv[1:] or f.__name__ in sys.argv[1:]]
     failed = 0

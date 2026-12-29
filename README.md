@@ -14,6 +14,8 @@ Open the sample clinic: with a wheelchair there is no way from Reception to the 
 
 Open [index.html](index.html) in a browser. There is nothing to install, no server and no network access.
 
+Before changing the drawing, select **Door 6 · Compare widths** under the plan. The highlighted door opens a 9.6 m route at 0.90 m. Press **−1 cm** to see it disappear at 0.89 m. Use the slider arrows for 1 mm steps and Escape to return without an undo entry. The preview tests the first known narrow door on the suggested repair list up to the required width. Other barriers can still block the trip.
+
 1. Press **Try it with 0.90 m**. The way appears; door 8 and door 9 still keep Storage out of reach.
 2. Drag a door along its wall, or press it and type a width.
 3. Choose who is going, or set your own width, turning circle and slope. The strip above the slider shows up to which width this trip works.
