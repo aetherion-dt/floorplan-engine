@@ -47,6 +47,16 @@ In [Aetherion Wayfinding](https://github.com/aetherion-dt/wayfinding), choose **
 | [![Seven doors of an apartment at their recorded positions; door 2 is too narrow for a wheelchair.](docs/images/apartment.png)](ifc.html) | [![Three towers with the floors that a closed west lift makes longer to reach, and the plan of floor 48 with the detour.](docs/images/towers.png)](campus.html) |
 | **[Can a wheelchair pass every door of this real apartment?](ifc.html)** No, only 6 of 7. The widths come from a published design model; nobody measured them on site. Try other widths, an error at each door post, or a wider door. [Notes](ifc-notes.md) | **[Which closed lift or bridge cuts off the most rooms?](campus.html)** In three made-up towers with 100 floors it is the bridges: 1,440 of 1,799 rooms, seen from tower A, floor 1. Close something else and compare the floors, the plan and the detour. [Notes](campus-notes.md) |
 
+### Follow a route through the IFC doors
+
+<img src="docs/images/door-clearance.png" width="625" alt="Door 2 on the path to the meter cupboard has a 0.22 m width shortfall">
+
+In [the apartment](ifc.html), choose **Explore route in 3D** and press **Play**. The entrance-to-bedroom route passes doors 1, 3 and 7. At the default 0.90 m requirement each has 0.03 m to spare. Choose **Blocked route** to see the first unreachable destination with a confirmed width failure from the same start. Door 2 to the meter cupboard is 0.68 m wide. The marker stops before it, leaving the unverified stretch dashed. **My route** restores the view of your selection.
+
+Rotate the view or scrub with the slider and arrow keys. Reduced motion jumps to the endpoint. Escape closes the view. The projection uses IFC door positions and directions with the current width assumptions. The grid, gate heights, marker and connecting lines are illustrative. Playback stops at the first uncertain or failed crossing. It cannot establish room clearance or turning feasibility.
+
+Run `python3 check.py journey` for touch, keyboard, playback and reduced-motion checks in all three languages.
+
 ## How it was checked
 
 ```sh

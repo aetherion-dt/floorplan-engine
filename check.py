@@ -760,7 +760,37 @@ def preview(browser):
                 assert not button.is_visible()
 
 
-parts = [preview, sample, limits, drag, touch, hand, keys, trace, files, link, roles, apartment, record, towers, opening, together, layout]
+def journey(browser):
+    for lang in ('en', 'ja', 'ko'):
+        for size in ((390, 844), (820, 1180), (1440, 900)):
+            with Visit(browser, size, query='lang='+lang, path='ifc.html', touch=size[0]<1000, reduced_motion='reduce') as v:
+                p = v.page
+                press = p.tap if size[0]<1000 else p.click
+                press('#open3d')
+                assert sorted(p.locator('#routeView text').all_text_contents()) == ['1','3','7']
+                assert p.locator('#scene').evaluate('(d)=>d.scrollWidth<=d.clientWidth && d.scrollHeight<=d.clientHeight')
+                press('#block3d')
+                assert '0.22 m' in v.text('#reason3d')
+                assert p.locator('#routeView polygon').count() == 1
+                press('#angle3d')
+                press('#run3d')
+                assert p.input_value('#progress3d') == '100'
+                p.locator('#progress3d').press('ArrowLeft')
+                assert p.input_value('#progress3d') == '99'
+                press('#reset3d')
+                assert '0.03 m' in v.text('#reason3d')
+                p.keyboard.press('Escape')
+                assert p.input_value('#end') == '3.06'
+    with Visit(browser, path='ifc.html') as v:
+        p = v.page
+        p.click('#open3d')
+        p.click('#run3d')
+        p.wait_for_timeout(350)
+        p.click('#run3d')
+        assert 0 < int(p.input_value('#progress3d')) < 100
+
+
+parts = [journey, preview, sample, limits, drag, touch, hand, keys, trace, files, link, roles, apartment, record, towers, opening, together, layout]
 if __name__ == '__main__':
     chosen = [f for f in parts if not sys.argv[1:] or f.__name__ in sys.argv[1:]]
     failed = 0
