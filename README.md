@@ -53,6 +53,8 @@ In [Aetherion Wayfinding](https://github.com/aetherion-dt/wayfinding), choose **
 
 In [the apartment](ifc.html), choose **Explore route in 3D** and press **Play**. The entrance-to-bedroom route passes doors 1, 3 and 7. At the default 0.90 m requirement each has 0.03 m to spare. Choose **Blocked route** to see the first unreachable destination with a confirmed width failure from the same start. Door 2 to the meter cupboard is 0.68 m wide. The marker stops before it, leaving the unverified stretch dashed. **My route** restores the view of your selection.
 
+Choose **Inspect narrowest door** to pause and see the smallest opening on the entire selected route, even beyond a stop. Equal minima share one drawing (doors 1, 3 and 7 on the initial route). The front plane uses one horizontal scale. The centered blue block represents the assumed width. Teal edges show spare space and coral edges show overlap. The signed total is opening minus required width, so 930 − 900 gives +30 mm across both sides. With ±5 mm per post, door 2 gives −230 to −210 mm. The drawing uses nominal widths, with trial changes labeled separately from the IFC record. **Back to route** preserves the playback position.
+
 Rotate the view or scrub with the slider and arrow keys. Reduced motion jumps to the endpoint. Escape closes the view. The projection uses IFC door positions and directions with the current width assumptions. The grid, gate heights, marker and connecting lines are illustrative. Playback stops at the first uncertain or failed crossing. It cannot establish room clearance or turning feasibility.
 
 Run `python3 check.py journey` for touch, keyboard, playback and reduced-motion checks in all three languages.

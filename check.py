@@ -769,7 +769,14 @@ def journey(browser):
                 press('#open3d')
                 assert sorted(p.locator('#routeView text').all_text_contents()) == ['1','3','7']
                 assert p.locator('#scene').evaluate('(d)=>d.scrollWidth<=d.clientWidth && d.scrollHeight<=d.clientHeight')
+                press('#tight3d')
+                assert '1, 3, 7' in v.text('#gateInfo') and '+30 mm' in v.text('#gateInfo')
+                assert p.locator('#scene').evaluate('(d)=>d.scrollWidth<=d.clientWidth && d.scrollHeight<=d.clientHeight')
                 press('#block3d')
+                assert p.is_hidden('#gateDetail')
+                press('#tight3d')
+                assert '680 mm' in v.text('#gateInfo') and '-220 mm' in v.text('#gateInfo')
+                press('#tight3d')
                 assert '0.22 m' in v.text('#reason3d')
                 assert p.locator('#routeView polygon').count() == 1
                 press('#angle3d')
@@ -788,6 +795,21 @@ def journey(browser):
         p.wait_for_timeout(350)
         p.click('#run3d')
         assert 0 < int(p.input_value('#progress3d')) < 100
+        progress = p.input_value('#progress3d')
+        p.click('#tight3d')
+        p.keyboard.press('Enter')
+        assert p.is_visible('#routeView') and p.input_value('#progress3d') == progress
+        p.keyboard.press('Escape')
+        p.select_option('#end','3.01')
+        p.select_option('#error','5')
+        p.click('#open3d')
+        p.click('#tight3d')
+        assert '-230 … -210 mm' in v.text('#gateInfo')
+        p.keyboard.press('Escape')
+        p.click('#answer button')
+        p.click('#open3d')
+        p.click('#tight3d')
+        assert 'IFC 680 mm → Trial' in v.text('#gateInfo'), v.text('#gateInfo')
 
 
 parts = [journey, preview, sample, limits, drag, touch, hand, keys, trace, files, link, roles, apartment, record, towers, opening, together, layout]
