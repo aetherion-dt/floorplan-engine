@@ -95,3 +95,14 @@ test('the original file gives the same record',{skip:!process.env.MODEL&&'set MO
   assert.deepEqual(extractGraph(text),{nodes,edges:links,unresolved})
   assert.deepEqual(extractWing(text),edges)
 })
+
+test('recorded detours must meet the lower bound and preserve the destination',()=>{
+  const {widthOption}=require('./door-check')
+  const graph=[{a:'A',b:'B',width:680},{a:'A',b:'C',width:910},{a:'C',b:'B',width:930}]
+  const result=widthOption(graph,'A','B',900,5)
+  assert.equal(result.room,'B')
+  assert.equal(result.trip.worst.low,0)
+  assert.equal(result.trip.path.length,2)
+  assert.equal(widthOption(graph,'A','B',900.1,5),null)
+  assert.equal(widthOption(edges,'3.00','3.01',900,0,'3.06').room,'3.06')
+})
