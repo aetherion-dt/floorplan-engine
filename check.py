@@ -830,7 +830,43 @@ def journey(browser):
         assert 'IFC 680 mm → Trial' in v.text('#gateInfo'), v.text('#gateInfo')
 
 
-parts = [journey, preview, sample, limits, drag, touch, hand, keys, trace, files, link, roles, apartment, record, towers, opening, together, layout]
+def lens(browser):
+    for lang in ('ko','en','ja'):
+        for size in ((390,844),(820,1180),(1440,900)):
+            touch = size[0] < 1000
+            with Visit(browser,size,query='lang='+lang+'&plan=six',touch=touch,color_scheme='dark' if touch else 'light') as v:
+                p = v.page
+                p.set_default_timeout(3000)
+                press = p.tap if touch else p.click
+                press('#who [value=cart]')
+                before = v.text('#answer')
+                press('#inspectRoute')
+                assert '11.3 m' in v.text('#lensKey') and '24.3 m' in v.text('#lensKey')
+                press('#lensMap [data-stop="0"]')
+                assert '50 mm' in v.text('#lensStatus')
+                p.locator('#lensList [data-kind=turn]').first.press('Enter')
+                assert '200 mm' in v.text('#lensStatus')
+                assert p.locator('#lens').evaluate('(d)=>d.scrollWidth<=d.clientWidth && d.scrollHeight<=d.clientHeight')
+                press('#overview')
+                press('#lensList [data-route=alt][data-kind=turn] >> nth=0')
+                assert '+200 mm' in v.text('#lensList [aria-pressed=true]')
+                p.keyboard.press('Escape')
+                assert before == v.text('#answer')
+                p.select_option('#plan','six-block')
+                press('#inspectRoute')
+                press('#lensList [data-kind=passage]')
+                assert '800 mm' in v.text('#lensStatus')
+    with Visit(browser) as v:
+        p = v.page
+        p.click('#compareDoor')
+        p.click('#inspectRoute')
+        p.click('#lensList [data-kind=door] >> nth=-1')
+        assert '800 mm' in v.text('#lensStatus')
+        p.keyboard.press('Escape')
+        assert p.is_visible('#trial')
+
+
+parts = [lens, journey, preview, sample, limits, drag, touch, hand, keys, trace, files, link, roles, apartment, record, towers, opening, together, layout]
 if __name__ == '__main__':
     chosen = [f for f in parts if not sys.argv[1:] or f.__name__ in sys.argv[1:]]
     failed = 0

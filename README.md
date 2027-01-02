@@ -24,6 +24,14 @@ Before changing the drawing, select **Door 6 · Compare widths** under the plan.
 
 <img src="docs/images/visitor.png" width="260" alt="The page a visitor gets on a phone: the plan with the way drawn in, 17.1 m, and four steps from Reception to Treatment 1.">
 
+### Compare a doorway and a turn
+
+Open [Six rooms](index.html?plan=six), select the cart robot and choose **Inspect doors and turns**. Tap a ring or focus a stop and press Enter. **Overview** returns to the full plan. In the clinic width trial, **Inspect original plan** checks the unchanged drawing.
+
+The dashed line follows the shortest path before travel limits (11.3 m). The solid route meets the selected model limits (24.3 m). Door 2 has 850 mm against 900 mm required (800 mm body plus 50 mm on each side). Its slope also exceeds the preset. The Gallery has a 1,300 mm turning diameter against 1,500 mm required. A positive local margin does not clear other checks, including steps.
+
+Sources: the synthetic geometry in `engine.js` (`sample`) and robot presets in `plans.js`. Widths come from the plan, not a survey. Missing door widths stay unknown. Missing turning diameters use the shorter room side as an unverified estimate. Circles illustrate size, not a swept path. In the furniture example, the engine estimates an 800 mm passage by testing clearance thresholds. The highlight identifies the room, not a surveyed pinch point. Run `python3 check.py lens` to reproduce these comparisons.
+
 ## What goes in, what comes out
 
 | You give | You get |
